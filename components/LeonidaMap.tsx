@@ -198,7 +198,7 @@ export default function LeonidaMap({
       const marker = L.marker(gameToLatLng(story.x, story.y), {
         icon: L.divIcon({
           className: "story-pin",
-          html: `<span style="display:flex;width:22px;height:22px;align-items:center;justify-content:center;border:2px solid #0b1016;border-radius:9999px;background:#f06f9b;color:#0b1016;font:700 10px/1 ui-monospace,monospace;box-shadow:0 1px 6px #0009">${story.chapter}</span>`,
+          html: `<span style="display:flex;width:22px;height:22px;align-items:center;justify-content:center;border:2px solid #f2f6f8;border-radius:9999px;background:#d85c83;color:#172431;font:700 10px/1 ui-monospace,monospace;box-shadow:0 1px 6px #0003">${story.chapter}</span>`,
           iconSize: [22, 22],
           iconAnchor: [11, 11],
         }),
@@ -231,7 +231,7 @@ export default function LeonidaMap({
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 bg-[#0b1016]"
+      className="absolute inset-0 bg-[#f2f6f8]"
       role="application"
       aria-label="Map of Leonida"
     />

@@ -78,10 +78,9 @@ export type GatedContent = {
 /**
  * Progress snapshot persisted on the device.
  *
- * `careerPercent` is the player's self-reported completion of the main story,
- * and drives which chapters count as reached. It is deliberately separate
- * from the mission checklist so a player can either track missions one by
- * one or just drop in a percentage.
+ * Career percentage, checklist, wallet, notes, and map view all persist on
+ * this device. Moving the percentage updates missions in story order; checking
+ * a mission recalculates the percentage from the checklist.
  */
 export type Progress = {
   careerPercent: number;
@@ -90,11 +89,14 @@ export type Progress = {
   wallet: {
     /** Cash on hand in the in-game wallet. */
     balance: number;
+    /** Cash deposited in the in-game bank. */
+    bankBalance: number;
     /** Money spent on Shark Cards / upgrades, in real currency. */
     realMoneySpent: number;
     currency: string;
   };
   activeChapter: string | null;
+  notes: Record<string, string>;
   mapPreferences: {
     layer: MapLayer;
     region: Region | null;
@@ -109,10 +111,12 @@ export const DEFAULT_PROGRESS: Progress = {
   visitedPois: [],
   wallet: {
     balance: 0,
+    bankBalance: 0,
     realMoneySpent: 0,
     currency: "USD",
   },
   activeChapter: null,
+  notes: {},
   mapPreferences: {
     layer: "day",
     region: null,

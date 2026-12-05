@@ -10,6 +10,7 @@ type ProgressStore = Progress & {
   toggleMission: (mission: string, totalMissions: number) => void;
   togglePoi: (id: string) => void;
   setWallet: (wallet: Progress["wallet"]) => void;
+  setNote: (key: string, value: string) => void;
   setLayer: (layer: MapLayer) => void;
   setRegion: (region: Region | null) => void;
   setCategory: (category: string | null) => void;
@@ -63,9 +64,18 @@ export const useProgressStore = create<ProgressStore>()(
         set({
           wallet: {
             balance: Math.max(0, wallet.balance),
+            bankBalance: Math.max(0, wallet.bankBalance),
             realMoneySpent: Math.max(0, wallet.realMoneySpent),
             currency: wallet.currency,
           },
+        }),
+
+      setNote: (key, value) =>
+        set((state) => {
+          const notes = { ...state.notes };
+          if (value.trim()) notes[key] = value;
+          else delete notes[key];
+          return { notes };
         }),
 
       setLayer: (layer) =>
@@ -86,7 +96,7 @@ export const useProgressStore = create<ProgressStore>()(
     }),
     {
       name: "leonida-atlas-progress",
-      version: 2,
+      version: 3,
       migrate: (persistedState) => persistedState as ProgressStore,
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<ProgressStore>;
@@ -94,6 +104,7 @@ export const useProgressStore = create<ProgressStore>()(
           ...currentState,
           ...persisted,
           wallet: { ...currentState.wallet, ...persisted.wallet },
+          notes: { ...currentState.notes, ...persisted.notes },
           mapPreferences: {
             ...currentState.mapPreferences,
             ...persisted.mapPreferences,

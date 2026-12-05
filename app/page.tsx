@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import dynamic from "next/dynamic";
 import { useProgressStore } from "@/lib/store";
 import { categoryColor } from "@/lib/category-colors";
@@ -12,10 +12,10 @@ import poisRaw from "@/data/pois.json";
 const LeonidaMap = dynamic(() => import("@/components/LeonidaMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-[#0b1016]">
+    <div className="flex h-full w-full items-center justify-center bg-[#f2f6f8]">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#1e2a35] border-t-[#e0567a]" />
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#5b6b7a]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#d4dee6] border-t-[#d8547a]" />
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#687785]">
           Loading Leonida
         </p>
       </div>
@@ -68,6 +68,8 @@ export default function AtlasPage() {
   const togglePoi = useProgressStore((s) => s.togglePoi);
   const wallet = useProgressStore((s) => s.wallet);
   const setWallet = useProgressStore((s) => s.setWallet);
+  const notes = useProgressStore((s) => s.notes);
+  const setNote = useProgressStore((s) => s.setNote);
   const mapPreferences = useProgressStore((s) => s.mapPreferences);
   const setLayer = useProgressStore((s) => s.setLayer);
   const setRegion = useProgressStore((s) => s.setRegion);
@@ -82,14 +84,38 @@ export default function AtlasPage() {
   const [walletDraft, setWalletDraft] = useState<typeof wallet | null>(null);
   const [walletSaved, setWalletSaved] = useState(false);
   const displayedWallet = walletDraft ?? wallet;
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [savedNoteKey, setSavedNoteKey] = useState<string | null>(null);
+  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
+  const [sheetCollapsed, setSheetCollapsed] = useState(true);
+  const sheetPointerStart = useRef<number | null>(null);
+  const suppressSheetClick = useRef(false);
+  const missionBriefRef = useRef<HTMLDivElement | null>(null);
 
   const visitedPoiIds = useMemo(() => new Set(visitedPois), [visitedPois]);
 
-  const missionOrder = useMemo(
-    () => chaptersDoc.chapters.flatMap((chapter) => chapter.missions),
+  const missionSequence = useMemo(
+    () =>
+      chaptersDoc.chapters.flatMap((chapter) =>
+        chapter.missions.map((name, index) => ({
+          id: `${chapter.id}:${index}`,
+          name,
+          index,
+          chapterId: chapter.id,
+          chapterIndex: chapter.index,
+          chapterTitle: chapter.title,
+          region: chapter.region,
+          chapterMissionCount: chapter.missions.length,
+        })),
+      ),
     [],
   );
+  const missionOrder = useMemo(() => missionSequence.map((mission) => mission.name), [missionSequence]);
   const totalMissions = missionOrder.length;
+
+  const nextMission = missionSequence.find(
+    (mission) => !completedMissions.includes(mission.name),
+  ) ?? null;
 
   /**
    * Which chapters the player has reached, derived from career progress.
@@ -113,9 +139,24 @@ export default function AtlasPage() {
   }, [careerPercent]);
 
   const activeChapterData = useMemo(
-    () => chaptersDoc.chapters.find((c) => c.id === (savedChapter ?? "ch3")) ?? null,
-    [savedChapter],
+    () => chaptersDoc.chapters.find((c) => c.id === (savedChapter ?? nextMission?.chapterId ?? "ch3")) ?? null,
+    [nextMission, savedChapter],
   );
+
+  const selectedMission =
+    missionSequence.find((mission) => mission.id === selectedMissionId) ??
+    missionSequence.find(
+      (mission) =>
+        mission.chapterId === activeChapterData?.id &&
+        !completedMissions.includes(mission.name),
+    ) ??
+    nextMission;
+  const selectedMissionPosition = selectedMission
+    ? missionSequence.findIndex((mission) => mission.id === selectedMission.id)
+    : -1;
+  const nextAfterSelected = missionSequence
+    .slice(Math.max(0, selectedMissionPosition + 1))
+    .find((mission) => !completedMissions.includes(mission.name)) ?? null;
 
   const storyProgress = useMemo(
     () => ({
@@ -209,6 +250,61 @@ export default function AtlasPage() {
     [missionOrder, setCareerProgress],
   );
 
+  const selectMission = useCallback(
+    (mission: (typeof missionSequence)[number]) => {
+      setSavedChapter(mission.chapterId);
+      setSelectedMissionId(mission.id);
+      requestAnimationFrame(() =>
+        missionBriefRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      );
+    },
+    [setSavedChapter],
+  );
+
+  const saveNote = useCallback(
+    (key: string) => {
+      setNote(key, noteDrafts[key] ?? notes[key] ?? "");
+      setSavedNoteKey(key);
+    },
+    [noteDrafts, notes, setNote],
+  );
+
+  const finishSelectedMission = useCallback(() => {
+    if (!selectedMission) return;
+    const wasCompleted = completedMissions.includes(selectedMission.name);
+    toggleMission(selectedMission.name, totalMissions);
+    if (!wasCompleted && nextAfterSelected) {
+      setSavedChapter(nextAfterSelected.chapterId);
+    }
+    setSelectedMissionId(null);
+  }, [completedMissions, nextAfterSelected, selectedMission, setSavedChapter, toggleMission, totalMissions]);
+
+  const handleSheetPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    sheetPointerStart.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleSheetPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const start = sheetPointerStart.current;
+    sheetPointerStart.current = null;
+    if (start === null) return;
+    const delta = event.clientY - start;
+    if (Math.abs(delta) < 28) return;
+    setSheetCollapsed(delta > 0);
+    suppressSheetClick.current = true;
+    window.setTimeout(() => {
+      suppressSheetClick.current = false;
+    }, 250);
+  };
+
+  const handleSheetClick = () => {
+    if (suppressSheetClick.current) {
+      suppressSheetClick.current = false;
+      return;
+    }
+    setSheetCollapsed((collapsed) => !collapsed);
+  };
+
   const saveWallet = useCallback(() => {
     if (walletDraft) setWallet(walletDraft);
     setWalletDraft(null);
@@ -216,24 +312,41 @@ export default function AtlasPage() {
   }, [setWallet, walletDraft]);
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-[#0b1016] text-[#e6edf3] lg:h-[100dvh] lg:flex-row">
+    <main className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#f2f6f8] text-[#172431] lg:flex-row">
       {/* ---------------- Sidebar ---------------- */}
-      <aside className="flex w-full shrink-0 flex-col overflow-hidden border-b border-[#1a232e] bg-[#0d141c] lg:h-full lg:w-[26rem] lg:border-b-0 lg:border-r">
-        <header className="flex items-baseline justify-between gap-3 border-b border-[#1a232e] px-5 py-4">
+      <aside
+        className={`mobile-sheet absolute inset-x-0 bottom-0 z-[1000] flex h-[76dvh] max-h-[82dvh] w-full shrink-0 flex-col overflow-hidden rounded-t-3xl border border-b-0 border-[#dce4ea] bg-white/95 shadow-[0_-12px_36px_rgba(19,36,52,0.14)] backdrop-blur-xl transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-full lg:max-h-none lg:w-[26rem] lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:shadow-none ${sheetCollapsed ? "is-collapsed" : ""}`}
+      >
+        <div className="shrink-0 lg:hidden">
+          <button
+            type="button"
+            aria-expanded={!sheetCollapsed}
+            aria-label={sheetCollapsed ? "Expand map controls" : "Collapse controls to view map"}
+            onPointerDown={handleSheetPointerDown}
+            onPointerUp={handleSheetPointerUp}
+            onPointerCancel={() => { sheetPointerStart.current = null; }}
+            onClick={handleSheetClick}
+            className="flex h-14 w-full touch-none flex-col items-center justify-center gap-1.5 border-b border-[#dce4ea] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#667583]"
+          >
+            <span className="h-1 w-10 rounded-full bg-[#b9c5cf]" />
+            <span>{sheetCollapsed ? "Swipe up for map controls" : "Swipe down to focus on the map"}</span>
+          </button>
+        </div>
+        <header className="flex items-baseline justify-between gap-3 border-b border-[#dce4ea] px-5 py-4">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[#f0f4f8]">
+            <h1 className="text-lg font-semibold tracking-tight text-[#172431]">
               Leonida Atlas
             </h1>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
               GTA VI companion map
             </p>
           </div>
-          <span className="font-mono text-[11px] text-[#5b6b7a]">
+          <span className="font-mono text-[11px] text-[#687785]">
             {pois.length.toLocaleString()} POIs
           </span>
         </header>
 
-        <nav className="flex shrink-0 border-b border-[#1a232e]">
+        <nav className="flex shrink-0 border-b border-[#dce4ea]">
           {(
             [
               ["map", "Map"],
@@ -246,35 +359,35 @@ export default function AtlasPage() {
               onClick={() => setPanel(key)}
               className={`relative flex-1 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
                 panel === key
-                  ? "text-[#f0f4f8]"
-                  : "text-[#5b6b7a] hover:text-[#9aa7b4]"
+                  ? "text-[#172431]"
+                  : "text-[#687785] hover:text-[#536474]"
               }`}
             >
               {label}
               {panel === key && (
-                <span className="absolute inset-x-3 bottom-0 h-px bg-[#e0567a]" />
+                <span className="absolute inset-x-3 bottom-0 h-px bg-[#d8547a]" />
               )}
             </button>
           ))}
         </nav>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain safe-bottom-sheet">
           {panel === "map" && (
             <div className="space-y-5 px-5 py-4">
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Search locations
                 </label>
                 <input
                   value={search}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder="Ocean Beach, barber, marina..."
-                  className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 text-sm text-[#e6edf3] placeholder:text-[#4a5b6b] outline-none focus:border-[#2f4256]"
+                  className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 text-sm text-[#172431] placeholder:text-[#71808e] outline-none focus:border-[#8c9dad]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Region
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -295,7 +408,7 @@ export default function AtlasPage() {
               </div>
 
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Category
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -317,7 +430,7 @@ export default function AtlasPage() {
               </div>
 
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Map style
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -327,8 +440,8 @@ export default function AtlasPage() {
                       onClick={() => setLayer(key)}
                       className={`rounded-md border px-2 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
                         layer === key
-                          ? "border-[#2f4256] bg-[#16212c] text-[#f0f4f8]"
-                          : "border-[#1a232e] text-[#5b6b7a] hover:text-[#9aa7b4]"
+                          ? "border-[#8c9dad] bg-[#eef3f7] text-[#172431]"
+                          : "border-[#dce4ea] text-[#687785] hover:text-[#536474]"
                       }`}
                     >
                       {LAYER_LABELS[key]}
@@ -338,8 +451,8 @@ export default function AtlasPage() {
               </div>
 
               {filteredPois.length === 0 ? (
-                <div className="rounded-md border border-[#382c35] bg-[#17151c] px-3 py-3">
-                  <p className="font-mono text-[11px] text-[#d9a6ba]">
+                <div className="rounded-md border border-[#ecd1db] bg-[#fff6f9] px-3 py-3">
+                  <p className="font-mono text-[11px] text-[#9d4d69]">
                     No locations match these filters.
                   </p>
                   <button
@@ -348,13 +461,13 @@ export default function AtlasPage() {
                       setCategory(null);
                       setSearchFilter("");
                     }}
-                    className="mt-2 rounded border border-[#493542] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#f0bfd0] hover:bg-[#241b23]"
+                    className="mt-2 rounded border border-[#e1bac8] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#93415e] hover:bg-[#fdeef3]"
                   >
                     Clear filters
                   </button>
                 </div>
               ) : (
-                <p className="font-mono text-[11px] leading-relaxed text-[#8b9aa8]">
+                <p className="font-mono text-[11px] leading-relaxed text-[#566879]">
                   {filteredPois.length.toLocaleString()} locations shown
                   {activeRegion ? ` in ${activeRegion}` : ""}
                   {activeCategory ? ` · ${activeCategory}` : ""}
@@ -366,7 +479,7 @@ export default function AtlasPage() {
           {panel === "story" && (
             <div className="space-y-5 px-5 py-4">
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Current chapter
                 </label>
                 <div className="space-y-1.5">
@@ -382,33 +495,33 @@ export default function AtlasPage() {
                         onClick={() => setSavedChapter(chapter.id)}
                         className={`w-full rounded-md border px-3 py-2.5 text-left transition-colors ${
                           (savedChapter ?? "ch3") === chapter.id
-                            ? "border-[#2f4256] bg-[#16212c]"
-                            : "border-[#1a232e] hover:border-[#243141]"
+                            ? "border-[#8c9dad] bg-[#eef3f7]"
+                            : "border-[#dce4ea] hover:border-[#b9c6d0]"
                         }`}
                       >
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-sm text-[#e6edf3]">
+                          <span className="truncate text-sm text-[#172431]">
                             {isPrologue ? "Prologue" : `Chapter ${chapter.index}`}
-                            <span className="ml-2 text-[#9aa7b4]">{chapter.title}</span>
+                            <span className="ml-2 text-[#536474]">{chapter.title}</span>
                           </span>
                           {!isPrologue && (
-                            <span className="shrink-0 font-mono text-[10px] text-[#5b6b7a]">
+                            <span className="shrink-0 font-mono text-[10px] text-[#687785]">
                               {done}/{chapter.missions.length}
                             </span>
                           )}
                         </div>
                         {!isPrologue && (
                           <div className="mt-1 flex items-center gap-2">
-                            <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#1a232e]">
+                            <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#dce4ea]">
                               <span
-                                className="block h-full bg-[#e0567a]"
+                                className="block h-full bg-[#d8547a]"
                                 style={{
                                   width: `${(done / chapter.missions.length) * 100}%`,
                                 }}
                               />
                             </span>
                             {!reached && (
-                              <span className="font-mono text-[10px] text-[#4a5b6b]">
+                              <span className="font-mono text-[10px] text-[#71808e]">
                                 locked
                               </span>
                             )}
@@ -423,19 +536,96 @@ export default function AtlasPage() {
               {activeChapterData && (
                 <div className="space-y-3">
                   <div>
-                    <h2 className="text-sm font-medium text-[#f0f4f8]">
+                    <h2 className="text-sm font-medium text-[#172431]">
                       {activeChapterData.title_card}
                     </h2>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#9aa7b4]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#536474]">
                       {activeChapterData.protagonist}
                     </p>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#7b8a99]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#667685]">
                       {activeChapterData.region}
                     </p>
                   </div>
 
+                  {selectedMission && (
+                    <section
+                      ref={missionBriefRef}
+                      className="scroll-mt-3 rounded-xl border border-[#d6e0e7] bg-white p-4 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2c8a58]">
+                          {completedMissions.includes(selectedMission.name) ? "Selected mission" : "Up next"}
+                        </p>
+                        <span className="font-mono text-[10px] tabular-nums text-[#71808e]">
+                          {selectedMission.index + 1}/{selectedMission.chapterMissionCount}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 text-base font-semibold leading-snug text-[#172431]">
+                        {selectedMission.name}
+                      </h3>
+                      <p className="mt-1 font-mono text-[10px] text-[#667583]">
+                        Chapter {selectedMission.chapterIndex} · {selectedMission.chapterTitle}
+                      </p>
+                      <p className="mt-2 text-[12px] leading-relaxed text-[#566879]">
+                        Chapter area: {selectedMission.region}
+                      </p>
+                      {nextAfterSelected && (
+                        <p className="mt-2 rounded-md bg-[#f1f5f7] px-2.5 py-2 text-[11px] text-[#526474]">
+                          After this: <span className="font-semibold text-[#233544]">{nextAfterSelected.name}</span>
+                          {nextAfterSelected.chapterId !== selectedMission.chapterId
+                            ? ` · Chapter ${nextAfterSelected.chapterIndex}`
+                            : ""}
+                        </p>
+                      )}
+                      <a
+                        href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-mission-list/"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex text-[11px] font-semibold text-[#287d53] underline decoration-[#9fceb0] underline-offset-2 hover:text-[#155a37]"
+                      >
+                        Open sourced mission summary ↗
+                      </a>
+                      <p className="mt-1 text-[10px] text-[#8794a0]">External guide may contain story spoilers.</p>
+
+                      <label className="mt-3 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#667583]">
+                        Mission note
+                        <textarea
+                          value={noteDrafts[`mission:${selectedMission.id}`] ?? notes[`mission:${selectedMission.id}`] ?? ""}
+                          onChange={(event) => {
+                            setNoteDrafts((drafts) => ({
+                              ...drafts,
+                              [`mission:${selectedMission.id}`]: event.target.value,
+                            }));
+                            setSavedNoteKey(null);
+                          }}
+                          rows={2}
+                          placeholder="Prep, route, or reminder…"
+                          className="mt-1.5 w-full resize-y rounded-md border border-[#d6e0e7] bg-[#f8fafb] px-3 py-2 font-sans text-[12px] normal-case tracking-normal text-[#233544] outline-none focus:border-[#6a9a7c]"
+                        />
+                      </label>
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => saveNote(`mission:${selectedMission.id}`)}
+                          className="rounded-md border border-[#c9d8cf] bg-[#f1f8f3] px-3 py-2 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-[#287d53]"
+                        >
+                          {savedNoteKey === `mission:${selectedMission.id}` ? "Note saved" : "Save note"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={finishSelectedMission}
+                          className="flex-1 rounded-md bg-[#247b4d] px-3 py-2 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#1a633d]"
+                        >
+                          {completedMissions.includes(selectedMission.name)
+                            ? "Reopen mission"
+                            : "Complete · show next"}
+                        </button>
+                      </div>
+                    </section>
+                  )}
+
                   {activeChapterData.point_of_no_return && (
-                    <p className="rounded-md border border-[#3a2530] bg-[#1a1418] px-3 py-2 text-[12px] leading-relaxed text-[#c98fa0]">
+                    <p className="rounded-md border border-[#eed7e0] bg-[#fff6f8] px-3 py-2 text-[12px] leading-relaxed text-[#9a3c5d]">
                       {activeChapterData.point_of_no_return}
                     </p>
                   )}
@@ -443,23 +633,40 @@ export default function AtlasPage() {
                   <ul className="space-y-px">
                     {activeChapterData.missions.map((mission, i) => {
                       const done = completedMissions.includes(mission);
+                      const missionId = `${activeChapterData.id}:${i}`;
                       return (
-                        <li key={`${mission}-${i}`}>
+                        <li key={missionId} className="flex items-center gap-1 rounded px-1 hover:bg-[#eef2f5]">
                           <button
-                            onClick={() => toggleMission(mission, totalMissions)}
-                            className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left transition-colors hover:bg-[#131c26]"
+                            type="button"
+                            aria-label={`${done ? "Mark incomplete" : "Mark complete"}: ${mission}`}
+                            aria-pressed={done}
+                            onClick={() => {
+                              toggleMission(mission, totalMissions);
+                              if (selectedMissionId === missionId) setSelectedMissionId(null);
+                            }}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                           >
                             <span
                               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border font-mono text-[10px] ${
                                 done
-                                  ? "border-[#5fae7c] bg-[#5fae7c] text-[#0b1016]"
-                                  : "border-[#2a3846] text-transparent"
+                                  ? "border-[#3d8b62] bg-[#3d8b62] text-[#f2f6f8]"
+                                  : "border-[#aab8c4] text-transparent"
                               }`}
                             >
                               ✓
                             </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const item = missionSequence.find((entry) => entry.id === missionId);
+                              if (item) selectMission(item);
+                            }}
+                            aria-current={selectedMission?.id === missionId ? "step" : undefined}
+                            className="flex min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left"
+                          >
                             <span
-                              className={`font-mono text-[10px] text-[#4a5b6b] ${
+                              className={`font-mono text-[10px] text-[#71808e] ${
                                 done ? "line-through opacity-50" : ""
                               }`}
                             >
@@ -467,7 +674,7 @@ export default function AtlasPage() {
                             </span>
                             <span
                               className={`truncate text-[13px] ${
-                                done ? "text-[#5b6b7a] line-through" : "text-[#cdd7e0]"
+                                done ? "text-[#687785] line-through" : "text-[#334555]"
                               }`}
                             >
                               {mission}
@@ -485,14 +692,14 @@ export default function AtlasPage() {
           {panel === "wallet" && (
             <div className="space-y-5 px-5 py-4">
               <div>
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Career progress
                 </label>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-3xl tabular-nums text-[#f0f4f8]">
+                  <span className="font-mono text-3xl tabular-nums text-[#172431]">
                     {careerPercent}
                   </span>
-                  <span className="font-mono text-sm text-[#5b6b7a]">%</span>
+                  <span className="font-mono text-sm text-[#687785]">%</span>
                 </div>
                 <input
                   type="range"
@@ -500,28 +707,28 @@ export default function AtlasPage() {
                   max={100}
                   value={careerPercent}
                   onChange={(e) => onCareerChange(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#e0567a]"
+                  className="mt-3 w-full accent-[#d8547a]"
                   aria-label="Career completion percentage"
                 />
-                <div className="mt-1 flex justify-between font-mono text-[10px] text-[#4a5b6b]">
+                <div className="mt-1 flex justify-between font-mono text-[10px] text-[#71808e]">
                   <span>0%</span>
                   <span>
                     {completedMissions.length}/{totalMissions} missions logged
                   </span>
                   <span>100%</span>
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-[#7b8a99]">
+                <p className="mt-2 text-[11px] leading-relaxed text-[#667685]">
                   Moving this slider checks missions in chapter order. Marking
                   missions complete in Story also updates this percentage.
                 </p>
               </div>
 
-              <div className="border-t border-[#1a232e] pt-5">
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+              <div className="border-t border-[#dce4ea] pt-5">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Wallet balance
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg text-[#5fae7c]">$</span>
+                  <span className="font-mono text-lg text-[#3d8b62]">$</span>
                   <input
                     type="number"
                     min={0}
@@ -535,16 +742,44 @@ export default function AtlasPage() {
                       setWalletSaved(false);
                     }}
                     placeholder="0"
-                    className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 font-mono text-lg tabular-nums text-[#e6edf3] outline-none focus:border-[#2f4256]"
+                    className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 font-mono text-lg tabular-nums text-[#172431] outline-none focus:border-[#8c9dad]"
                   />
                 </div>
-                <p className="mt-1.5 font-mono text-[11px] text-[#4a5b6b]">
+                <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
                   Cash on hand in game
                 </p>
               </div>
 
-              <div className="border-t border-[#1a232e] pt-5">
-                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6b7a]">
+              <div className="border-t border-[#dce4ea] pt-5">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  Bank balance
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-lg text-[#536474]">$</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={displayedWallet.bankBalance || ""}
+                    onChange={(e) => {
+                      setWalletDraft((draft) => ({
+                        ...(draft ?? wallet),
+                        bankBalance: Math.max(0, Number(e.target.value) || 0),
+                      }));
+                      setWalletSaved(false);
+                    }}
+                    placeholder="0"
+                    aria-label="In-game bank balance"
+                    className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 font-mono text-lg tabular-nums text-[#172431] outline-none focus:border-[#8c9dad]"
+                  />
+                </div>
+                <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
+                  Deposited in your in-game bank
+                </p>
+              </div>
+
+              <div className="border-t border-[#dce4ea] pt-5">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
                   Real money spent
                 </label>
                 <div className="flex items-center gap-2">
@@ -557,7 +792,7 @@ export default function AtlasPage() {
                       }));
                       setWalletSaved(false);
                     }}
-                    className="rounded-md border border-[#1e2a35] bg-[#101923] px-2 py-2 font-mono text-sm text-[#e6edf3] outline-none"
+                    className="rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-2 py-2 font-mono text-sm text-[#172431] outline-none"
                   >
                     {["USD", "EUR", "GBP", "CAD", "AUD", "JPY"].map((c) => (
                       <option key={c} value={c}>
@@ -578,7 +813,7 @@ export default function AtlasPage() {
                       setWalletSaved(false);
                     }}
                     placeholder="0"
-                    className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 font-mono text-lg tabular-nums text-[#e6edf3] outline-none focus:border-[#2f4256]"
+                    className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 font-mono text-lg tabular-nums text-[#172431] outline-none focus:border-[#8c9dad]"
                   />
                 </div>
                 <div className="mt-2 flex gap-1.5">
@@ -592,7 +827,7 @@ export default function AtlasPage() {
                         }));
                         setWalletSaved(false);
                       }}
-                      className="flex-1 rounded-md border border-[#1a232e] py-1.5 font-mono text-[11px] text-[#9aa7b4] transition-colors hover:border-[#2f4256] hover:text-[#f0f4f8]"
+                      className="flex-1 rounded-md border border-[#dce4ea] py-1.5 font-mono text-[11px] text-[#536474] transition-colors hover:border-[#8c9dad] hover:text-[#172431]"
                     >
                       +{amount}
                     </button>
@@ -605,31 +840,31 @@ export default function AtlasPage() {
                       }));
                       setWalletSaved(false);
                     }}
-                    className="rounded-md border border-[#1a232e] px-2 py-1.5 font-mono text-[11px] text-[#5b6b7a] transition-colors hover:border-[#2f4256] hover:text-[#f0f4f8]"
+                    className="rounded-md border border-[#dce4ea] px-2 py-1.5 font-mono text-[11px] text-[#687785] transition-colors hover:border-[#8c9dad] hover:text-[#172431]"
                   >
                     Reset
                   </button>
                 </div>
-                <p className="mt-1.5 font-mono text-[11px] text-[#4a5b6b]">
+                <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
                   Shark Cards, upgrades and microtransactions
                 </p>
               </div>
 
-              <div className="border-t border-[#1a232e] pt-5">
+              <div className="border-t border-[#dce4ea] pt-5">
                 <button
                   type="button"
                   onClick={saveWallet}
-                  className="w-full rounded-md border border-[#3d6958] bg-[#14231d] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#a4e4c1] transition-colors hover:bg-[#1a3026] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6dc68b]"
+                  className="w-full rounded-md border border-[#acd2b8] bg-[#edf7f1] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#246b46] transition-colors hover:bg-[#e2f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#358355]"
                 >
                   Save wallet
                 </button>
-                <p aria-live="polite" className="mt-2 min-h-4 text-center font-mono text-[10px] text-[#6dc68b]">
+                <p aria-live="polite" className="mt-2 min-h-4 text-center font-mono text-[10px] text-[#358355]">
                   {walletSaved ? "Saved on this device" : "Changes are saved when you tap Save wallet"}
                 </p>
               </div>
 
-              <div className="border-t border-[#1a232e] pt-5">
-                <p className="font-mono text-[11px] leading-relaxed text-[#4a5b6b]">
+              <div className="border-t border-[#dce4ea] pt-5">
+                <p className="font-mono text-[11px] leading-relaxed text-[#71808e]">
                   Career, missions, wallet, visited places, and map filters are
                   stored on this device. No account is required.
                 </p>
@@ -640,7 +875,7 @@ export default function AtlasPage() {
       </aside>
 
       {/* ---------------- Map ---------------- */}
-      <section className="order-first relative min-h-[60dvh] flex-1 lg:order-none lg:min-h-0">
+      <section className="absolute inset-0 z-0 min-h-0 lg:relative lg:inset-auto lg:flex-1">
         <LeonidaMap
           pois={pois}
           visiblePoiIds={visiblePoiIds}
@@ -652,62 +887,96 @@ export default function AtlasPage() {
           onSelectPoi={handleSelectPoi}
         />
 
-        <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded bg-[#0b1016]/85 px-2 py-1.5 font-mono text-[10px] text-[#d4dde6] backdrop-blur-sm">
-          Unofficial fan map · Tiles © GTAdb.org contributors · CC BY 4.0
+        <div className="safe-top absolute right-3 z-[600] w-48 rounded-lg border border-[#dce4ea] bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2 border-b border-[#dce4ea] pb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-[#667583]">
+            <span>Wallet</span>
+            <span className="tabular-nums text-[#2c8a58]">{formatGameBalance(displayedWallet.balance)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-[#667583]">
+            <span>Bank</span>
+            <span className="tabular-nums text-[#18232d]">{formatGameBalance(displayedWallet.bankBalance)}</span>
+          </div>
         </div>
 
         {!hasLocationFilters && storyProgress.total > 0 && (
           <div
-            className="pointer-events-none absolute right-3 top-3 z-[500] w-36 rounded-md border border-[#45303a] bg-[#0b1016]/90 px-2.5 py-2 shadow-lg backdrop-blur-sm"
+            className="safe-top pointer-events-none absolute left-3 z-[500] w-40 rounded-lg border border-[#dce4ea] bg-white/95 px-2.5 py-2 shadow-lg backdrop-blur-sm"
             aria-label={`Career progress ${storyProgress.careerPercent} percent, ${storyProgress.careerCompleted} of ${storyProgress.careerTotal} missions complete. Chapter ${storyProgress.chapter}: ${storyProgress.completed} of ${storyProgress.total} missions complete`}
           >
-            <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#d7a3b5]">
+            <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#576879]">
               <span>Career {storyProgress.careerPercent}%</span>
               <span>{storyProgress.careerCompleted}/{storyProgress.careerTotal}</span>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#30232a]">
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#e4e9ed]">
               <div
-                className="h-full rounded-full bg-[#f06f9b] transition-[width] duration-200"
+                className="h-full rounded-full bg-[#2c8a58] transition-[width] duration-200"
                 style={{ width: `${storyProgress.careerPercent}%` }}
               />
             </div>
-            <p className="mt-1 font-mono text-[9px] text-[#8b7180]">
+            <p className="mt-1 font-mono text-[9px] text-[#687785]">
               Ch {storyProgress.chapter}: {storyProgress.completed}/{storyProgress.total} · story areas
             </p>
           </div>
         )}
 
+        <div className="safe-bottom pointer-events-none absolute left-3 z-[500] rounded-md bg-white/90 px-2 py-1 font-mono text-[9px] text-[#627384] shadow-sm backdrop-blur-sm">
+          Map tiles © GTAdb.org contributors · CC BY 4.0
+        </div>
+
         {focusedPoi && (
-          <div className="absolute bottom-4 left-4 right-4 z-[1000] max-w-sm rounded-lg border border-[#1e2a35] bg-[#0d141c]/95 p-4 shadow-xl backdrop-blur">
+          <div className="safe-bottom absolute left-3 right-3 z-[900] max-w-sm rounded-lg border border-[#d4dee6] bg-white/95 p-4 shadow-xl backdrop-blur lg:left-4 lg:right-auto">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-medium text-[#f0f4f8]">
+                <h3 className="truncate text-sm font-medium text-[#172431]">
                   {focusedPoi.name}
                 </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-[#5b6b7a]">
+                <p className="mt-0.5 font-mono text-[11px] text-[#687785]">
                   {focusedPoi.district} · {focusedPoi.region}
                 </p>
               </div>
               <button
                 onClick={() => setFocusedPoi(null)}
-                className="shrink-0 rounded p-1 font-mono text-[#5b6b7a] transition-colors hover:text-[#f0f4f8]"
+                className="shrink-0 rounded p-1 font-mono text-[#687785] transition-colors hover:text-[#172431]"
                 aria-label="Close"
               >
                 ✕
               </button>
             </div>
+            <label className="mt-3 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#667583]">
+              Location note
+              <textarea
+                value={noteDrafts[`poi:${focusedPoi.id}`] ?? notes[`poi:${focusedPoi.id}`] ?? ""}
+                onChange={(event) => {
+                  setNoteDrafts((drafts) => ({
+                    ...drafts,
+                    [`poi:${focusedPoi.id}`]: event.target.value,
+                  }));
+                  setSavedNoteKey(null);
+                }}
+                rows={2}
+                placeholder="Route, collectible, or reminder…"
+                className="mt-1 w-full resize-y rounded-md border border-[#d6e0e7] bg-[#f8fafb] px-2.5 py-2 font-sans text-[12px] normal-case tracking-normal text-[#233544] outline-none focus:border-[#6a9a7c]"
+              />
+            </label>
             <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => saveNote(`poi:${focusedPoi.id}`)}
+                className="rounded-md border border-[#c9d8cf] bg-[#f1f8f3] px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-[#287d53]"
+              >
+                {savedNoteKey === `poi:${focusedPoi.id}` ? "Saved" : "Save note"}
+              </button>
               <button
                 onClick={() => togglePoi(focusedPoi.id)}
                 className={`flex-1 rounded-md border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
                   visitedPoiIds.has(focusedPoi.id)
-                    ? "border-[#2f6b52] bg-[#12251d] text-[#8ef0c0]"
-                    : "border-[#1e2a35] text-[#9aa7b4] hover:text-[#f0f4f8]"
+                    ? "border-[#8bb99d] bg-[#e9f6ef] text-[#246b46]"
+                    : "border-[#d4dee6] text-[#536474] hover:text-[#172431]"
                 }`}
               >
                 {visitedPoiIds.has(focusedPoi.id) ? "Visited" : "Mark visited"}
               </button>
-              <span className="font-mono text-[11px] text-[#4a5b6b]">
+              <span className="font-mono text-[11px] text-[#71808e]">
                 {Math.round(focusedPoi.x)}, {Math.round(focusedPoi.y)}
               </span>
             </div>
@@ -737,8 +1006,8 @@ function FilterChip({
       style={active && dot ? { borderColor: dot } : undefined}
       className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
         active
-          ? "border-[#3a4c5e] bg-[#1a2531] text-[#f0f4f8]"
-          : "border-[#1a232e] text-[#6b7a89] hover:border-[#243141] hover:text-[#9aa7b4]"
+          ? "border-[#8094a6] bg-[#e9eff4] text-[#172431]"
+          : "border-[#dce4ea] text-[#637483] hover:border-[#b9c6d0] hover:text-[#536474]"
       }`}
     >
       {dot && (
@@ -751,4 +1020,8 @@ function FilterChip({
       {label}
     </button>
   );
+}
+
+function formatGameBalance(value: number) {
+  return `$${Math.floor(Math.max(0, value)).toLocaleString("en-US")}`;
 }

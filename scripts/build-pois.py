@@ -1,236 +1,373 @@
 #!/usr/bin/env python3
-"""Build the compact POI dataset used by the static Leonida Atlas.
+"""Build the Leonida POI dataset.
 
-Usage: python3 scripts/build-pois.py <landmarks.json> <district-regions.json> <out.json>
+Merges two sources into one payload, both expressed in gtadb in-game
+coordinates (metres, origin at the state centre, +y north):
+
+  1. gtadb landmark dump - named establishments with a full address
+     (district, locality, county) and in-game coordinates.
+  2. Fandom interactive map - the game's own map POIs, with Rockstar's icon
+     categories (Robberies, Vehicles, Stunts, Collectible Cards, WAiNK
+     Locations, ...) and a county polygon per marker.
+
+The Fandom dataset lives in a pixel space of its own. Its transform into
+gtadb coordinates is a pure 2x scale with no rotation, fitted by trimmed
+least squares over name-matched pairs (median residual ~3 m).
+
+Regions use Rockstar's six official names. Rockstar's regions and the
+in-game counties are different partitions of the same land, so the mapping is
+recorded explicitly below rather than inferred from names.
+
+Usage:
+    python3 scripts/build-pois.py
 """
 
 import collections
 import json
+import os
 import re
-import sys
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
 
-TYPE_MAP = {
-    "hotel": "Hotel",
-    "retail": "Store",
-    "restaurant": "Restaurant",
-    "leisure": "Activity",
-    "transportation": "Transport",
-    "government": "Civic",
-    "public": "Civic",
-    "medical": "Medical",
-    "industrial": "Industrial",
-    "office": "Office",
-    "residential": "Residence",
-    "natural": "Nature",
-    "landmark": "Landmark",
-    "utilities": "Industrial",
-    "agriculture": "Nature",
-    "construction": "Construction",
-    "closed": "Closed",
-    "demolished": "Demolished",
-    "enterable": "Place",
-    "events": "Activity",
-    "church": "Civic",
-    "service": "Service",
-    "recreation": "Activity",
-    "fastfood": "Restaurant",
-    "supermarket": "Store",
-    "clothes": "Store",
-    "clothing": "Store",
+REGIONS = [
+    "Vice City",
+    "Leonida Keys",
+    "Grassrivers",
+    "Port Gellhorn",
+    "Ambrosia",
+    "Mount Kalaga National Park",
+]
+
+# --- Region anchors -------------------------------------------------------
+# Verified through the gtadb geocoding API: each is the geocoded centre of a
+# place whose region is stated by Rockstar and Mobalytics.
+ANCHORS = {
+    "Vice City": (1929, 539),                     # Ocean Beach
+    "Grassrivers": (-2670, -4756),                # Grassrivers Visitor Center
+    "Port Gellhorn": (-6350, 2735),               # Port Gellhorn
+    "Ambrosia": (-3016, 3346),                     # Sugar Mill, Allied Crystal
+    "Mount Kalaga National Park": (-3430, 6370),  # Mount Kalaga
+    "Leonida Keys": (-2351, -5530),               # Key Lento
 }
 
-TAG_MAP = {
-    "airport": "Airport",
-    "airbase": "Airbase",
-    "atm": "ATM",
-    "bank": "Bank",
-    "bar": "Bar",
-    "bus": "Transport",
-    "carwash": "Car wash",
-    "clothes": "Store",
-    "clothing": "Store",
-    "diamonds": "Jewelry",
-    "electronics": "Store",
-    "fastfood": "Restaurant",
-    "fence": "Fence",
-    "food": "Restaurant",
-    "gas": "Gas station",
-    "garage": "Garage",
-    "golf": "Golf",
-    "guns": "Ammu-Nation",
-    "gym": "Gym",
-    "hair": "Barber",
-    "hospital": "Medical",
-    "ice": "Dessert",
-    "jail": "Prison",
-    "jewels": "Jewelry",
-    "landmark": "Landmark",
-    "liquor": "Liquor store",
-    "marina": "Marina",
-    "metro": "Transit",
-    "metromover": "Transit",
-    "modshop": "Vehicle shop",
-    "pharmacy": "Pharmacy",
-    "police": "Civic",
-    "racetrack": "Racetrack",
-    "safehouse": "Safehouse",
-    "sculpture": "Landmark",
-    "shoes": "Store",
-    "stripclub": "Nightlife",
-    "nightclub": "Nightlife",
-    "supermarket": "Store",
-    "tattoos": "Tattoo shop",
-    "tennis": "Activity",
-    "train": "Transit",
-    "vendor": "Store",
-    "volleyball": "Activity",
-    "fastfood": "Restaurant",
-    "pay'n'spray": "Vehicle shop",
+# --- County -> Rockstar region -------------------------------------------
+# The two partitions do not line up one-to-one: Kelly County holds both
+# Port Gellhorn and Ambrosia, Mariana County holds both Grassrivers and the
+# Leonida Keys, and Leonard County holds Belville, which the story data
+# places in Vice City.
+COUNTY_TO_REGIONS = {
+    "Vice-Dale County": ["Vice City"],
+    "Lummox County": ["Mount Kalaga National Park"],
+    "Kelly County": ["Port Gellhorn", "Ambrosia"],
+    "Mariana County": ["Grassrivers", "Leonida Keys"],
+    "Leonard County": ["Vice City", "Ambrosia"],
 }
 
-# Supplemental neighborhood aliases cover map labels that are sub-districts
-# of a region but are absent from the geocoded district table.
-REGION_ALIASES = {
-    "Salton": "Vice City",
-    "Downtown": "Vice City",
-    "Southside": "Vice City",
-    "Decor District": "Vice City",
-    "Vice Decor District": "Vice City",
+# The geocoder's `locality` field is the strongest per-district signal.
+LOCALITY_TO_REGION = {
+    "Vice City": "Vice City",
+    "Vice Beach": "Vice City",
+    "Ocean Beach": "Vice City",
     "Washington Beach": "Vice City",
-    "Stockyard": "Vice City",
-    "Allied Crystal": "Vice City",
-    "Shoreline": "Vice City",
-    "Peacock Estates": "Vice City",
-    "Vespucci Island": "Vice City",
-    "Catalan Island": "Vice City",
-    "Route 1": "Leonida Keys",
-    "I-404": "Port Gellhorn",
-    "Gellhorn Ave": "Port Gellhorn",
-    "Prison": "Grassrivers",
-    "Washington Island": "Vice City",
+    "Port Gellhorn": "Port Gellhorn",
+    "Ambrosia": "Ambrosia",
+    "Key Lento": "Leonida Keys",
+    "Watson Bay": "Grassrivers",
+    "Hamlet": "Grassrivers",
+    "Capri": "Port Gellhorn",
+    "Belville": "Vice City",
+    "Waning Sands": "Vice City",
+    "Vinewood Beach": "Vice City",
 }
 
-IGNORED_TAGS = {
+# --- Fandom county polygons -> Rockstar region ---------------------------
+# The Fandom map labels its polygons after the in-game counties, except that
+# its "LEONIDA KEYS" polygon covers what gtadb calls Mariana County.
+FANDOM_COUNTY_TO_REGIONS = {
+    "VICE-DALE COUNTY": ["Vice City"],
+    "LUMMOX COUNTY": ["Mount Kalaga National Park"],
+    "KELLY COUNTY": ["Port Gellhorn", "Ambrosia"],
+    "LEONIDA KEYS": ["Grassrivers", "Leonida Keys"],
+    "LEONARD COUNTY": ["Vice City", "Ambrosia"],
+}
+
+# --- Category mapping -----------------------------------------------------
+# The gtadb `types` field mixes three conventions: in-game map icon
+# categories prefixed with '#', coarse semantic tags, and bookkeeping values
+# (layer indices, status flags, editorial notes). Only the first two are
+# categories.
+MARKER_CATEGORIES = {
+    "#airport": "Airport",
+    "#airbase": "Airbase",
+    "#bank": "Bank",
+    "#bar": "Bar",
+    "#blimp": "Blimp",
+    "#bus": "Bus",
+    "#carwash": "Car Wash",
+    "#clothes": "Clothing",
+    "#clothing": "Clothing",
+    "#curiosity": "Curiosity",
+    "#drinks": "Drinks",
+    "#electronics": "Electronics",
+    "#fastfood": "Fast Food",
+    "#fence": "Fence",
+    "#ferriswheel": "Ferris Wheel",
+    "#food": "Food",
+    "#gas": "Gas Station",
+    "#golf": "Golf",
+    "#gym": "Gym",
+    "#hair": "Hair Salon",
+    "#hospital": "Hospital",
+    "#ice": "Ice Cream",
+    "#jewels": "Jewellery",
+    "#jail": "Jail",
+    "#landmark": "Landmark",
+    "#liquor": "Liquor Store",
+    "#marina": "Marina",
+    "#metro": "Metro",
+    "#metromover": "Metromover",
+    "#modshop": "Mod Shop",
+    "#nightclub": "Nightclub",
+    "#pay'n'spray": "Respray",
+    "#police": "Police",
+    "#racetrack": "Race Track",
+    "#safehouse": "Safehouse",
+    "#sculpture": "Sculpture",
+    "#shoes": "Shoes",
+    "#stripclub": "Strip Club",
+    "#supermarket": "Supermarket",
+    "#tattoos": "Tattoo Parlor",
+    "#tennis": "Tennis",
+    "#train": "Train Station",
+    "#vendor": "Vendor",
+    "#volleyball": "Volleyball",
+}
+
+SEMANTIC_CATEGORIES = {
+    "agriculture": "Nature",
+    "church": "Church",
+    "events": "Activity",
+    "government": "Civic",
+    "hotel": "Hotel",
+    "industrial": "Industrial",
+    "landmark": "Landmark",
+    "leisure": "Activity",
+    "natural": "Nature",
+    "office": "Office",
+    "public": "Civic",
+    "recreation": "Activity",
+    "residential": "Residence",
+    "restaurant": "Restaurant",
+    "retail": "Store",
+    "transportation": "Transport",
+    "utilities": "Industrial",
+}
+
+# Values that record status, not category.
+IGNORED_TYPES = {
     "unconfirmed",
     "reused",
     "mirrored",
+    "gtav",
+    "enterable",
     "badboys",
     "fictional",
-    "gtav",
+    "scarface",
+    "dexter",
+    "service",
     "point-of-interest",
     "cancelled",
+    "closed",
+    "demolished",
+    "construction",
 }
 
 
-def split_address(address):
-    """Return (name, district, locality) from the source's varied address forms."""
-    parts = [part.strip() for part in address.split(",") if part.strip()]
-    if not parts:
-        return None, None, None
-    name = parts[0]
-    if name == "?":
-        name = None
-    if len(parts) == 1:
-        return name, None, None
-    if len(parts) == 2:
-        return name, parts[1], None
-    return name, parts[-2], parts[-1]
+def load(name):
+    with open(os.path.join(DATA, name), encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def category_for(types):
-    tags = [str(tag).strip().lower() for tag in types if tag]
-    # The hash tags are the source's specific location categories. Prefer
-    # them over broad database classes such as l4 or enterable.
+    """Best category for a landmark, or None when it has no live category."""
+    tags = [str(t).strip().lower() for t in (types or []) if t]
     for tag in tags:
-        if tag.startswith("#"):
-            value = tag[1:]
-            if value in TAG_MAP:
-                return TAG_MAP[value]
-            return re.sub(r"\s+", " ", value.replace("_", " ").title())
+        if tag in MARKER_CATEGORIES:
+            return MARKER_CATEGORIES[tag]
     for tag in tags:
-        if tag in TYPE_MAP:
-            return TYPE_MAP[tag]
-    if any(re.fullmatch(r"l\d+", tag) for tag in tags):
-        return "Place"
+        if tag in SEMANTIC_CATEGORIES:
+            return SEMANTIC_CATEGORIES[tag]
     for tag in tags:
-        if tag not in IGNORED_TAGS and not tag.startswith(("//", "@")):
-            return tag.replace("_", " ").title()
+        if re.fullmatch(r"l\d+", tag):
+            return "Place"
     return None
 
 
+def pick_region(candidates, x, y):
+    """Nearest verified region anchor among the candidates."""
+    return min(
+        candidates,
+        key=lambda r: (x - ANCHORS[r][0]) ** 2 + (y - ANCHORS[r][1]) ** 2,
+    )
+
+
 def main():
-    if len(sys.argv) != 4:
-        print(__doc__)
-        return 2
+    raw = load("raw-landmarks.json")
+    district_counties = load("district-counties.json")
+    transform = load("fandom-transform.json")
+    fandom = load("fandom-map.json")
 
-    with open(sys.argv[1], encoding="utf-8") as source:
-        landmarks = json.load(source)
-    with open(sys.argv[2], encoding="utf-8") as source:
-        region_data = json.load(source)
-
-    district_to_region = {**REGION_ALIASES, **region_data["districts"]}
     pois = []
     skipped = collections.Counter()
+    district_regions = {}
 
-    for key, value in landmarks.items():
+    # ---- gtadb landmarks --------------------------------------------------
+    for key, value in raw.items():
         address = value[0]
         coords = value[1]
         if not address or not coords:
             skipped["no-address-or-coordinates"] += 1
             continue
 
-        name, district, locality = split_address(address)
-        if not name:
-            skipped["unnamed"] += 1
+        parts = [p.strip() for p in address.split(",") if p.strip()]
+        if len(parts) < 2:
+            skipped["unstructured-address"] += 1
             continue
 
-        region = None
-        if locality and locality != "Leonida":
-            region = district_to_region.get(locality)
-        if region is None:
-            region = district_to_region.get(district)
-        if region is None:
-            skipped[f"unresolved-region:{district or 'unknown'}"] += 1
+        name = parts[0]
+        # District is the last segment for two-part addresses and the
+        # second-to-last for longer ones; this reproduces the district list.
+        district = parts[-1] if len(parts) == 2 else parts[-2]
+        locality = parts[-1] if len(parts) >= 3 else None
+
+        record = district_counties.get(district) or {}
+        region = LOCALITY_TO_REGION.get(record.get("locality") or "")
+        if not region:
+            candidates = COUNTY_TO_REGIONS.get(record.get("county"))
+            if candidates:
+                region = (
+                    candidates[0]
+                    if len(candidates) == 1
+                    else pick_region(candidates, coords[0], coords[1])
+                )
+        if not region:
+            skipped[f"unresolved-region:{district}"] += 1
             continue
 
-        types = value[6] if len(value) > 6 and value[6] else []
-        category = category_for(types)
-        if category is None or category == "Demolished":
-            skipped["no-current-category"] += 1
+        district_regions[district] = region
+
+        category = category_for(value[6] if len(value) > 6 else [])
+        if not category:
+            skipped["no-live-category"] += 1
             continue
+
+        if not name or name == "?":
+            # The source has no establishment name. The location still
+            # exists, so keep it under its street address.
+            street = next(
+                (p for p in parts[1:] if p and not p.isdigit() and p != district),
+                district,
+            )
+            name = street
+            skipped["unnamed-used-street"] += 1
 
         pois.append(
             {
                 "id": key,
                 "name": name,
-                "district": district or locality or region,
+                "district": district,
                 "region": region,
                 "category": category,
                 "x": round(float(coords[0]), 1),
                 "y": round(float(coords[1]), 1),
+                "source": "landmark",
             }
         )
 
-    pois.sort(key=lambda poi: (poi["region"], poi["district"], poi["name"]))
-    with open(sys.argv[3], "w", encoding="utf-8") as output:
-        json.dump(
-            {
-                "count": len(pois),
-                "regions": sorted({poi["region"] for poi in pois}),
-                "categories": sorted({poi["category"] for poi in pois}),
-                "attribution": "Locations and map data: GTAdb.org contributors, CC BY 4.0.",
-                "pois": pois,
-            },
-            output,
-            separators=(",", ":"),
+    landmark_count = len(pois)
+
+    # ---- Fandom in-game map POIs ----------------------------------------
+    cx, cy = transform["cx"], transform["cy"]
+    inv, itx, ity = transform["inv"], transform["invTx"], transform["invTy"]
+    fandom_counties = {r["id"]: r["title"] for r in fandom["regions"]}
+    fandom_categories = {c["id"]: c for c in fandom["categories"]}
+
+    def to_game(fx, fy):
+        dx = fx - cx[2]
+        dy = fy - cy[2]
+        return (
+            inv[0][0] * dx + inv[0][1] * dy + itx,
+            inv[1][0] * dx + inv[1][1] * dy + ity,
         )
 
-    print(f"wrote {len(pois)} POIs to {sys.argv[3]}")
-    print(f"regions: {sorted({poi['region'] for poi in pois})}")
-    print(f"categories: {sorted({poi['category'] for poi in pois})}")
-    if skipped:
-        print(f"skipped: {dict(skipped.most_common(12))}")
+    fandom_count = 0
+    for marker in fandom["markers"]:
+        title = ((marker.get("popup") or {}).get("title") or "").strip()
+        if not title:
+            skipped["fandom-no-title"] += 1
+            continue
+
+        cat = fandom_categories.get(marker.get("categoryId"))
+        if not cat:
+            skipped["fandom-no-category"] += 1
+            continue
+
+        county = fandom_counties.get(marker.get("regionId"))
+        candidates = FANDOM_COUNTY_TO_REGIONS.get(county)
+        if not candidates:
+            skipped["fandom-no-county"] += 1
+            continue
+
+        fx, fy = marker["position"]
+        gx, gy = to_game(fx, fy)
+        region = (
+            candidates[0]
+            if len(candidates) == 1
+            else pick_region(candidates, gx, gy)
+        )
+
+        pois.append(
+            {
+                "id": f"F{marker.get('id')}",
+                "name": title,
+                "district": county or "",
+                "region": region,
+                "category": cat["name"],
+                "group": cat.get("group") or "",
+                "x": round(gx, 1),
+                "y": round(gy, 1),
+                "source": "fandom",
+            }
+        )
+        fandom_count += 1
+
+    pois.sort(
+        key=lambda p: (p["region"], p.get("group") or "", p["category"], p["name"])
+    )
+
+    payload = {
+        "count": len(pois),
+        "regions": REGIONS,
+        "categories": sorted({p["category"] for p in pois}),
+        "groups": sorted({p["group"] for p in pois if p.get("group")}),
+        "attribution": "Locations and map data: GTAdb.org contributors, CC BY 4.0.",
+        "pois": pois,
+    }
+    out_path = os.path.join(DATA, "pois.json")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, separators=(",", ":"))
+
+    print(f"wrote {len(pois)} POIs to {out_path}")
+    print(f"  gtadb landmarks: {landmark_count}")
+    print(f"  Fandom map POIs: {fandom_count}")
+    print("  by region:")
+    for region, n in collections.Counter(p["region"] for p in pois).most_common():
+        print(f"    {region:30s} {n}")
+    print("  top categories:")
+    for cat, n in collections.Counter(p["category"] for p in pois).most_common(15):
+        print(f"    {cat:22s} {n}")
+    print(f"  skipped: {dict(skipped.most_common(10))}")
     return 0
 
 
