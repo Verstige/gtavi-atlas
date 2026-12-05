@@ -1,6 +1,6 @@
 /* Static PWA cache for the GitHub Pages project site. */
-const TILE_CACHE = "leonida-tiles-v3";
-const SHELL_CACHE = "leonida-shell-v3";
+const TILE_CACHE = "leonida-tiles-v4";
+const SHELL_CACHE = "leonida-shell-v4";
 const APP_ROOT = self.registration.scope;
 const MANIFEST_URL = new URL("manifest.webmanifest", APP_ROOT).href;
 
@@ -73,21 +73,49 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // The page itself must never be served stale.
+  //
+  // The host sets a ten minute cache lifetime on the HTML, so a plain
+  // fetch can return the previous build out of the browser's own cache
+  // and leave the player on an old version of the app until it expires.
+  // A navigation is always revalidated instead, which costs one request
+  // and means a deploy is picked up straight away.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          const shell = await caches.match(APP_ROOT);
+          if (shell) return shell;
+          return new Response("Offline", { status: 503 });
+        }),
+    );
+    return;
+  }
+
+  // Build assets are named after their contents, so a cached one is always
+  // the right one.
   event.respondWith(
-    fetch(request)
-      .then((response) => {
+    caches.match(request).then(async (cached) => {
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
         if (response.ok) {
           const copy = response.clone();
           caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
         }
         return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        const shell = await caches.match(APP_ROOT);
-        if (shell) return shell;
-        return new Response("Offline", { status: 503 });
-      }),
+      } catch {
+        return new Response("", { status: 504 });
+      }
+    }),
   );
 });
