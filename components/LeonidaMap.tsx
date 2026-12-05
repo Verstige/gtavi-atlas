@@ -72,6 +72,19 @@ export default function LeonidaMap({
     L.control.zoom({ position: "bottomright" }).addTo(map);
     mapRef.current = map;
 
+    // Mobile layouts size the map from a min-height section. The browser's
+    // address bar can also change the visual viewport after first paint, so
+    // keep Leaflet's pixel bounds in sync with the actual container size.
+    const container = containerRef.current;
+    let frame = 0;
+    const resizeMap = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+    };
+    const resizeObserver = new ResizeObserver(resizeMap);
+    resizeObserver.observe(container);
+    resizeMap();
+
     // Prevent the browser's own pinch/scroll gestures from fighting Leaflet.
     containerRef.current.addEventListener(
       "gesturestart",
@@ -79,6 +92,8 @@ export default function LeonidaMap({
     );
 
     return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -196,7 +211,7 @@ export default function LeonidaMap({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full bg-[#0b1016]"
+      className="absolute inset-0 bg-[#0b1016]"
       role="application"
       aria-label="Map of Leonida"
     />
