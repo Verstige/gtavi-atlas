@@ -13,6 +13,8 @@ export const REGIONS = [
 
 export type Region = (typeof REGIONS)[number];
 
+export type MapLayer = "day" | "satellite" | "gtadb";
+
 export type Poi = {
   id: string;
   name: string;
@@ -93,6 +95,12 @@ export type Progress = {
     currency: string;
   };
   activeChapter: string | null;
+  mapPreferences: {
+    layer: MapLayer;
+    region: Region | null;
+    category: string | null;
+    search: string;
+  };
 };
 
 export const DEFAULT_PROGRESS: Progress = {
@@ -105,4 +113,10 @@ export const DEFAULT_PROGRESS: Progress = {
     currency: "USD",
   },
   activeChapter: null,
+  mapPreferences: {
+    layer: "day",
+    region: null,
+    category: null,
+    search: "",
+  },
 };

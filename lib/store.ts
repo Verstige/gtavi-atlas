@@ -2,16 +2,18 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Progress } from "./types";
+import type { MapLayer, Progress, Region } from "./types";
 import { DEFAULT_PROGRESS } from "./types";
 
 type ProgressStore = Progress & {
-  setCareerPercent: (value: number) => void;
-  toggleMission: (mission: string) => void;
+  setCareerProgress: (value: number, missionOrder: string[]) => void;
+  toggleMission: (mission: string, totalMissions: number) => void;
   togglePoi: (id: string) => void;
-  setBalance: (value: number) => void;
-  addSpend: (amount: number) => void;
-  setCurrency: (currency: string) => void;
+  setWallet: (wallet: Progress["wallet"]) => void;
+  setLayer: (layer: MapLayer) => void;
+  setRegion: (region: Region | null) => void;
+  setCategory: (category: string | null) => void;
+  setSearch: (search: string) => void;
   setActiveChapter: (chapter: string | null) => void;
   reset: () => void;
 };
@@ -28,15 +30,27 @@ export const useProgressStore = create<ProgressStore>()(
     (set) => ({
       ...DEFAULT_PROGRESS,
 
-      setCareerPercent: (value) =>
-        set({ careerPercent: Math.max(0, Math.min(100, value)) }),
+      setCareerProgress: (value, missionOrder) => {
+        const careerPercent = Math.max(0, Math.min(100, value));
+        const completedCount = Math.round((careerPercent / 100) * missionOrder.length);
+        set({
+          careerPercent,
+          completedMissions: missionOrder.slice(0, completedCount),
+        });
+      },
 
-      toggleMission: (mission) =>
-        set((state) => ({
-          completedMissions: state.completedMissions.includes(mission)
+      toggleMission: (mission, totalMissions) =>
+        set((state) => {
+          const completedMissions = state.completedMissions.includes(mission)
             ? state.completedMissions.filter((m) => m !== mission)
-            : [...state.completedMissions, mission],
-        })),
+            : [...state.completedMissions, mission];
+          return {
+            completedMissions,
+            careerPercent: totalMissions
+              ? Math.round((completedMissions.length / totalMissions) * 100)
+              : 0,
+          };
+        }),
 
       togglePoi: (id) =>
         set((state) => ({
@@ -45,21 +59,26 @@ export const useProgressStore = create<ProgressStore>()(
             : [...state.visitedPois, id],
         })),
 
-      setBalance: (value) =>
-        set((state) => ({
-          wallet: { ...state.wallet, balance: Math.max(0, value) },
-        })),
-
-      addSpend: (amount) =>
-        set((state) => ({
+      setWallet: (wallet) =>
+        set({
           wallet: {
-            ...state.wallet,
-            realMoneySpent: Math.max(0, state.wallet.realMoneySpent + amount),
+            balance: Math.max(0, wallet.balance),
+            realMoneySpent: Math.max(0, wallet.realMoneySpent),
+            currency: wallet.currency,
           },
-        })),
+        }),
 
-      setCurrency: (currency) =>
-        set((state) => ({ wallet: { ...state.wallet, currency } })),
+      setLayer: (layer) =>
+        set((state) => ({ mapPreferences: { ...state.mapPreferences, layer } })),
+
+      setRegion: (region: Region | null) =>
+        set((state) => ({ mapPreferences: { ...state.mapPreferences, region } })),
+
+      setCategory: (category) =>
+        set((state) => ({ mapPreferences: { ...state.mapPreferences, category } })),
+
+      setSearch: (search) =>
+        set((state) => ({ mapPreferences: { ...state.mapPreferences, search } })),
 
       setActiveChapter: (chapter) => set({ activeChapter: chapter }),
 
@@ -67,7 +86,20 @@ export const useProgressStore = create<ProgressStore>()(
     }),
     {
       name: "leonida-atlas-progress",
-      version: 1,
+      version: 2,
+      migrate: (persistedState) => persistedState as ProgressStore,
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<ProgressStore>;
+        return {
+          ...currentState,
+          ...persisted,
+          wallet: { ...currentState.wallet, ...persisted.wallet },
+          mapPreferences: {
+            ...currentState.mapPreferences,
+            ...persisted.mapPreferences,
+          },
+        };
+      },
     },
   ),
 );

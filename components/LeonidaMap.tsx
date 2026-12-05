@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { gameToLatLng, DEFAULT_CENTER, DEFAULT_ZOOM, MAX_ZOOM } from "@/lib/geo";
+import { categoryColor } from "@/lib/category-colors";
 import type { Poi } from "@/lib/types";
 
 const APP_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -20,6 +21,8 @@ type Props = {
   focusedPoi: Poi | null;
   /** Story locations to draw as a distinct marker set. */
   storyMarkers: { id: string; name: string; x: number; y: number; chapter: number }[];
+  /** Active chapter mission count; pins are regional reference points. */
+  storyProgress: { chapter: number; completed: number; total: number };
   layer: MapLayer;
   onSelectPoi: (poi: Poi) => void;
 };
@@ -37,6 +40,7 @@ export default function LeonidaMap({
   visitedPoiIds,
   focusedPoi,
   storyMarkers,
+  storyProgress,
   layer,
   onSelectPoi,
 }: Props) {
@@ -46,7 +50,10 @@ export default function LeonidaMap({
   const poiLayerRef = useRef<L.LayerGroup | null>(null);
   const storyLayerRef = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelectPoi);
-  onSelectRef.current = onSelectPoi;
+
+  useEffect(() => {
+    onSelectRef.current = onSelectPoi;
+  }, [onSelectPoi]);
 
   // --- Map bootstrap -----------------------------------------------------
   useEffect(() => {
@@ -148,9 +155,10 @@ export default function LeonidaMap({
     // turn to mush and cost frames. Show a representative subset and let
     // the district counts stand in for the rest.
     const zoom = map.getZoom();
-    const spread = Math.max(1, Math.round(6 - zoom));
-
     const visible = pois.filter((p) => visiblePoiIds.has(p.id));
+    // Keep focused searches and category/region filters complete at every
+    // zoom. Only thin the full-state overview when it contains many points.
+    const spread = visible.length < 180 ? 1 : Math.max(1, Math.round(6 - zoom));
     const drawn: Poi[] = [];
     for (let i = 0; i < visible.length; i += spread) {
       drawn.push(visible[i]);
@@ -158,14 +166,18 @@ export default function LeonidaMap({
 
     for (const poi of drawn) {
       const visited = visitedPoiIds.has(poi.id);
+      const color = categoryColor(poi.category);
       const marker = L.circleMarker(gameToLatLng(poi.x, poi.y), {
-        radius: visited ? 4.5 : 3.5,
-        color: visited ? "#8ef0c0" : "#ffd166",
-        weight: 1,
-        fillColor: visited ? "#2f7d5d" : "#c77d2e",
-        fillOpacity: visited ? 0.9 : 0.75,
+        radius: visited ? 5.5 : 4.75,
+        color: visited ? "#6df0b2" : "#17212b",
+        weight: visited ? 2.5 : 1.5,
+        fillColor: color,
+        fillOpacity: 0.96,
       });
-      marker.bindTooltip(poi.name, { direction: "top", offset: [0, -4] });
+      marker.bindTooltip(`${poi.name} · ${poi.category}${visited ? " · Visited" : ""}`, {
+        direction: "top",
+        offset: [0, -4],
+      });
       marker.on("click", () => onSelectRef.current(poi));
       marker.addTo(group);
     }
@@ -186,18 +198,26 @@ export default function LeonidaMap({
       const marker = L.marker(gameToLatLng(story.x, story.y), {
         icon: L.divIcon({
           className: "story-pin",
-          html: `<span class="story-pin__dot story-pin__dot--ch${story.chapter}"></span>`,
-          iconSize: [14, 14],
-          iconAnchor: [7, 7],
+          html: `<span style="display:flex;width:22px;height:22px;align-items:center;justify-content:center;border:2px solid #0b1016;border-radius:9999px;background:#f06f9b;color:#0b1016;font:700 10px/1 ui-monospace,monospace;box-shadow:0 1px 6px #0009">${story.chapter}</span>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
         }),
       });
-      marker.bindTooltip(`${story.name} — Chapter ${story.chapter}`, {
+      marker.bindTooltip(
+        `${story.name} — Chapter ${story.chapter} area · ${storyProgress.completed}/${storyProgress.total} missions complete`,
+        {
         direction: "top",
         offset: [0, -7],
-      });
+        },
+      );
       marker.addTo(group);
     }
-  }, [storyMarkers]);
+  }, [
+    storyMarkers,
+    storyProgress.chapter,
+    storyProgress.completed,
+    storyProgress.total,
+  ]);
 
   // --- Focus a POI -------------------------------------------------------
   useEffect(() => {

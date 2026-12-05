@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useProgressStore } from "@/lib/store";
-import type { Chapter, Poi } from "@/lib/types";
+import { categoryColor } from "@/lib/category-colors";
+import type { Chapter, MapLayer, Poi } from "@/lib/types";
 import { REGIONS } from "@/lib/types";
 import chaptersRaw from "@/data/chapters.json";
 import poisRaw from "@/data/pois.json";
@@ -47,42 +48,18 @@ type ChapterDoc = {
 const chaptersDoc = chaptersRaw as unknown as ChapterDoc;
 const pois = (poisRaw as unknown as { pois: Poi[] }).pois;
 
-type MapLayer = "day" | "satellite" | "gtadb";
-
 const LAYER_LABELS: Record<MapLayer, string> = {
   day: "In-game",
   satellite: "Satellite",
   gtadb: "Atlas",
 };
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  Hotel: "#e0567a",
-  Store: "#5bc8d6",
-  Restaurant: "#e8a44c",
-  Activity: "#8b7fd4",
-  Transport: "#5fae7c",
-  Civic: "#9aa7b4",
-  Industrial: "#8a7a63",
-  Office: "#6f8fb5",
-  Residence: "#7d8792",
-  Nature: "#5f9e6f",
-  Landmark: "#d7c14a",
-  Medical: "#c96b8f",
-  Construction: "#8a8a8a",
-  Closed: "#5a6472",
-  Demolished: "#4a5462",
-};
-
 export default function AtlasPage() {
-  const [layer, setLayer] = useState<MapLayer>("day");
   const [focusedPoi, setFocusedPoi] = useState<Poi | null>(null);
   const [panel, setPanel] = useState<"map" | "story" | "wallet">("map");
-  const [search, setSearch] = useState("");
-  const [activeRegion, setActiveRegion] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const careerPercent = useProgressStore((s) => s.careerPercent);
-  const setCareerPercent = useProgressStore((s) => s.setCareerPercent);
+  const setCareerProgress = useProgressStore((s) => s.setCareerProgress);
   const savedChapter = useProgressStore((s) => s.activeChapter);
   const setSavedChapter = useProgressStore((s) => s.setActiveChapter);
   const completedMissions = useProgressStore((s) => s.completedMissions);
@@ -90,16 +67,29 @@ export default function AtlasPage() {
   const visitedPois = useProgressStore((s) => s.visitedPois);
   const togglePoi = useProgressStore((s) => s.togglePoi);
   const wallet = useProgressStore((s) => s.wallet);
-  const setBalance = useProgressStore((s) => s.setBalance);
-  const addSpend = useProgressStore((s) => s.addSpend);
-  const setCurrency = useProgressStore((s) => s.setCurrency);
+  const setWallet = useProgressStore((s) => s.setWallet);
+  const mapPreferences = useProgressStore((s) => s.mapPreferences);
+  const setLayer = useProgressStore((s) => s.setLayer);
+  const setRegion = useProgressStore((s) => s.setRegion);
+  const setCategory = useProgressStore((s) => s.setCategory);
+  const setSearchFilter = useProgressStore((s) => s.setSearch);
+  const layer = mapPreferences.layer;
+  const activeRegion = mapPreferences.region;
+  const activeCategory = mapPreferences.category;
+  const search = mapPreferences.search;
+  const hasLocationFilters = Boolean(search.trim() || activeRegion || activeCategory);
+
+  const [walletDraft, setWalletDraft] = useState<typeof wallet | null>(null);
+  const [walletSaved, setWalletSaved] = useState(false);
+  const displayedWallet = walletDraft ?? wallet;
 
   const visitedPoiIds = useMemo(() => new Set(visitedPois), [visitedPois]);
 
-  const totalMissions = useMemo(
-    () => chaptersDoc.chapters.reduce((sum, c) => sum + c.missions.length, 0),
+  const missionOrder = useMemo(
+    () => chaptersDoc.chapters.flatMap((chapter) => chapter.missions),
     [],
   );
+  const totalMissions = missionOrder.length;
 
   /**
    * Which chapters the player has reached, derived from career progress.
@@ -125,6 +115,21 @@ export default function AtlasPage() {
   const activeChapterData = useMemo(
     () => chaptersDoc.chapters.find((c) => c.id === (savedChapter ?? "ch3")) ?? null,
     [savedChapter],
+  );
+
+  const storyProgress = useMemo(
+    () => ({
+      chapter: activeChapterData?.index ?? 0,
+      completed:
+        activeChapterData?.missions.filter((mission) =>
+          completedMissions.includes(mission),
+        ).length ?? 0,
+      total: activeChapterData?.missions.length ?? 0,
+      careerPercent,
+      careerCompleted: completedMissions.length,
+      careerTotal: totalMissions,
+    }),
+    [activeChapterData, careerPercent, completedMissions, totalMissions],
   );
 
   /**
@@ -167,7 +172,7 @@ export default function AtlasPage() {
     }
 
     return markers;
-  }, [activeChapterData, pois]);
+  }, [activeChapterData]);
 
   const filteredPois = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -192,7 +197,7 @@ export default function AtlasPage() {
 
   const categories = useMemo(
     () => Array.from(new Set(pois.map((p) => p.category))).sort(),
-    [pois],
+    [],
   );
 
   const handleSelectPoi = useCallback((poi: Poi) => {
@@ -200,9 +205,15 @@ export default function AtlasPage() {
   }, []);
 
   const onCareerChange = useCallback(
-    (value: number) => setCareerPercent(Math.round(value)),
-    [setCareerPercent],
+    (value: number) => setCareerProgress(Math.round(value), missionOrder),
+    [missionOrder, setCareerProgress],
   );
+
+  const saveWallet = useCallback(() => {
+    if (walletDraft) setWallet(walletDraft);
+    setWalletDraft(null);
+    setWalletSaved(true);
+  }, [setWallet, walletDraft]);
 
   return (
     <main className="flex min-h-[100dvh] flex-col bg-[#0b1016] text-[#e6edf3] lg:h-[100dvh] lg:flex-row">
@@ -256,7 +267,7 @@ export default function AtlasPage() {
                 </label>
                 <input
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder="Ocean Beach, barber, marina..."
                   className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 text-sm text-[#e6edf3] placeholder:text-[#4a5b6b] outline-none focus:border-[#2f4256]"
                 />
@@ -269,14 +280,14 @@ export default function AtlasPage() {
                 <div className="flex flex-wrap gap-1.5">
                   <FilterChip
                     active={activeRegion === null}
-                    onClick={() => setActiveRegion(null)}
+                    onClick={() => setRegion(null)}
                     label="All"
                   />
                   {REGIONS.map((r) => (
                     <FilterChip
                       key={r}
                       active={activeRegion === r}
-                      onClick={() => setActiveRegion(activeRegion === r ? null : r)}
+                      onClick={() => setRegion(activeRegion === r ? null : r)}
                       label={r}
                     />
                   ))}
@@ -290,16 +301,16 @@ export default function AtlasPage() {
                 <div className="flex flex-wrap gap-1.5">
                   <FilterChip
                     active={activeCategory === null}
-                    onClick={() => setActiveCategory(null)}
+                    onClick={() => setCategory(null)}
                     label="All"
                   />
                   {categories.map((c) => (
                     <FilterChip
                       key={c}
                       active={activeCategory === c}
-                      onClick={() => setActiveCategory(activeCategory === c ? null : c)}
+                      onClick={() => setCategory(activeCategory === c ? null : c)}
                       label={c}
-                      dot={CATEGORY_ACCENT[c]}
+                      dot={categoryColor(c)}
                     />
                   ))}
                 </div>
@@ -326,11 +337,29 @@ export default function AtlasPage() {
                 </div>
               </div>
 
-              <p className="font-mono text-[11px] leading-relaxed text-[#4a5b6b]">
-                {filteredPois.length.toLocaleString()} locations shown
-                {activeRegion ? ` in ${activeRegion}` : ""}
-                {activeCategory ? ` · ${activeCategory}` : ""}
-              </p>
+              {filteredPois.length === 0 ? (
+                <div className="rounded-md border border-[#382c35] bg-[#17151c] px-3 py-3">
+                  <p className="font-mono text-[11px] text-[#d9a6ba]">
+                    No locations match these filters.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setRegion(null);
+                      setCategory(null);
+                      setSearchFilter("");
+                    }}
+                    className="mt-2 rounded border border-[#493542] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#f0bfd0] hover:bg-[#241b23]"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : (
+                <p className="font-mono text-[11px] leading-relaxed text-[#8b9aa8]">
+                  {filteredPois.length.toLocaleString()} locations shown
+                  {activeRegion ? ` in ${activeRegion}` : ""}
+                  {activeCategory ? ` · ${activeCategory}` : ""}
+                </p>
+              )}
             </div>
           )}
 
@@ -417,7 +446,7 @@ export default function AtlasPage() {
                       return (
                         <li key={`${mission}-${i}`}>
                           <button
-                            onClick={() => toggleMission(mission)}
+                            onClick={() => toggleMission(mission, totalMissions)}
                             className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left transition-colors hover:bg-[#131c26]"
                           >
                             <span
@@ -481,6 +510,10 @@ export default function AtlasPage() {
                   </span>
                   <span>100%</span>
                 </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-[#7b8a99]">
+                  Moving this slider checks missions in chapter order. Marking
+                  missions complete in Story also updates this percentage.
+                </p>
               </div>
 
               <div className="border-t border-[#1a232e] pt-5">
@@ -492,8 +525,15 @@ export default function AtlasPage() {
                   <input
                     type="number"
                     min={0}
-                    value={wallet.balance || ""}
-                    onChange={(e) => setBalance(Number(e.target.value) || 0)}
+                    step={1}
+                    value={displayedWallet.balance || ""}
+                    onChange={(e) => {
+                      setWalletDraft((draft) => ({
+                        ...(draft ?? wallet),
+                        balance: Math.max(0, Number(e.target.value) || 0),
+                      }));
+                      setWalletSaved(false);
+                    }}
                     placeholder="0"
                     className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 font-mono text-lg tabular-nums text-[#e6edf3] outline-none focus:border-[#2f4256]"
                   />
@@ -509,8 +549,14 @@ export default function AtlasPage() {
                 </label>
                 <div className="flex items-center gap-2">
                   <select
-                    value={wallet.currency}
-                    onChange={(e) => setCurrency(e.target.value)}
+                    value={displayedWallet.currency}
+                    onChange={(e) => {
+                      setWalletDraft((draft) => ({
+                        ...(draft ?? wallet),
+                        currency: e.target.value,
+                      }));
+                      setWalletSaved(false);
+                    }}
                     className="rounded-md border border-[#1e2a35] bg-[#101923] px-2 py-2 font-mono text-sm text-[#e6edf3] outline-none"
                   >
                     {["USD", "EUR", "GBP", "CAD", "AUD", "JPY"].map((c) => (
@@ -522,8 +568,15 @@ export default function AtlasPage() {
                   <input
                     type="number"
                     min={0}
-                    value={wallet.realMoneySpent || ""}
-                    onChange={(e) => addSpend(Number(e.target.value) || 0)}
+                    step="0.01"
+                    value={displayedWallet.realMoneySpent || ""}
+                    onChange={(e) => {
+                      setWalletDraft((draft) => ({
+                        ...(draft ?? wallet),
+                        realMoneySpent: Math.max(0, Number(e.target.value) || 0),
+                      }));
+                      setWalletSaved(false);
+                    }}
                     placeholder="0"
                     className="w-full rounded-md border border-[#1e2a35] bg-[#101923] px-3 py-2 font-mono text-lg tabular-nums text-[#e6edf3] outline-none focus:border-[#2f4256]"
                   />
@@ -532,14 +585,26 @@ export default function AtlasPage() {
                   {[10, 25, 50, 100].map((amount) => (
                     <button
                       key={amount}
-                      onClick={() => addSpend(amount)}
+                      onClick={() => {
+                        setWalletDraft((draft) => ({
+                          ...(draft ?? wallet),
+                          realMoneySpent: (draft ?? wallet).realMoneySpent + amount,
+                        }));
+                        setWalletSaved(false);
+                      }}
                       className="flex-1 rounded-md border border-[#1a232e] py-1.5 font-mono text-[11px] text-[#9aa7b4] transition-colors hover:border-[#2f4256] hover:text-[#f0f4f8]"
                     >
                       +{amount}
                     </button>
                   ))}
                   <button
-                    onClick={() => addSpend(-wallet.realMoneySpent)}
+                    onClick={() => {
+                      setWalletDraft((draft) => ({
+                        ...(draft ?? wallet),
+                        realMoneySpent: 0,
+                      }));
+                      setWalletSaved(false);
+                    }}
                     className="rounded-md border border-[#1a232e] px-2 py-1.5 font-mono text-[11px] text-[#5b6b7a] transition-colors hover:border-[#2f4256] hover:text-[#f0f4f8]"
                   >
                     Reset
@@ -551,9 +616,22 @@ export default function AtlasPage() {
               </div>
 
               <div className="border-t border-[#1a232e] pt-5">
+                <button
+                  type="button"
+                  onClick={saveWallet}
+                  className="w-full rounded-md border border-[#3d6958] bg-[#14231d] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#a4e4c1] transition-colors hover:bg-[#1a3026] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6dc68b]"
+                >
+                  Save wallet
+                </button>
+                <p aria-live="polite" className="mt-2 min-h-4 text-center font-mono text-[10px] text-[#6dc68b]">
+                  {walletSaved ? "Saved on this device" : "Changes are saved when you tap Save wallet"}
+                </p>
+              </div>
+
+              <div className="border-t border-[#1a232e] pt-5">
                 <p className="font-mono text-[11px] leading-relaxed text-[#4a5b6b]">
-                  Progress is stored on this device only. No account, no
-                  server, nothing leaves your phone.
+                  Career, missions, wallet, visited places, and map filters are
+                  stored on this device. No account is required.
                 </p>
               </div>
             </div>
@@ -568,7 +646,8 @@ export default function AtlasPage() {
           visiblePoiIds={visiblePoiIds}
           visitedPoiIds={visitedPoiIds}
           focusedPoi={focusedPoi}
-          storyMarkers={storyMarkers}
+          storyMarkers={hasLocationFilters ? [] : storyMarkers}
+          storyProgress={storyProgress}
           layer={layer}
           onSelectPoi={handleSelectPoi}
         />
@@ -576,6 +655,27 @@ export default function AtlasPage() {
         <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded bg-[#0b1016]/85 px-2 py-1.5 font-mono text-[10px] text-[#d4dde6] backdrop-blur-sm">
           Unofficial fan map · Tiles © GTAdb.org contributors · CC BY 4.0
         </div>
+
+        {!hasLocationFilters && storyProgress.total > 0 && (
+          <div
+            className="pointer-events-none absolute right-3 top-3 z-[500] w-36 rounded-md border border-[#45303a] bg-[#0b1016]/90 px-2.5 py-2 shadow-lg backdrop-blur-sm"
+            aria-label={`Career progress ${storyProgress.careerPercent} percent, ${storyProgress.careerCompleted} of ${storyProgress.careerTotal} missions complete. Chapter ${storyProgress.chapter}: ${storyProgress.completed} of ${storyProgress.total} missions complete`}
+          >
+            <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#d7a3b5]">
+              <span>Career {storyProgress.careerPercent}%</span>
+              <span>{storyProgress.careerCompleted}/{storyProgress.careerTotal}</span>
+            </div>
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#30232a]">
+              <div
+                className="h-full rounded-full bg-[#f06f9b] transition-[width] duration-200"
+                style={{ width: `${storyProgress.careerPercent}%` }}
+              />
+            </div>
+            <p className="mt-1 font-mono text-[9px] text-[#8b7180]">
+              Ch {storyProgress.chapter}: {storyProgress.completed}/{storyProgress.total} · story areas
+            </p>
+          </div>
+        )}
 
         {focusedPoi && (
           <div className="absolute bottom-4 left-4 right-4 z-[1000] max-w-sm rounded-lg border border-[#1e2a35] bg-[#0d141c]/95 p-4 shadow-xl backdrop-blur">
@@ -631,7 +731,10 @@ function FilterChip({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-pressed={active}
+      style={active && dot ? { borderColor: dot } : undefined}
       className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
         active
           ? "border-[#3a4c5e] bg-[#1a2531] text-[#f0f4f8]"
