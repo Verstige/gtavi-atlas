@@ -12,12 +12,24 @@ Open the Pages link in Safari on iPhone, tap **Share → Add to Home Screen**. O
 
 ```sh
 npm ci
-python3 scripts/build-pois.py data/raw-landmarks.json data/district-regions.json data/pois.json
-python3 scripts/download-map-tiles.py
+python3 scripts/fetch-district-counties.py   # refresh district -> county
+python3 scripts/build-pois.py                 # rebuild data/pois.json
+python3 scripts/download-map-tiles.py         # refresh the tile pyramid
 npm run dev
 ```
 
+The tile download is ~180 MB across three layers. It only needs to run once
+per machine; the app then serves the pack statically.
+
 The production GitHub Pages build uses `npm run build:pages`. Its workflow downloads the static map tile pack before exporting the site.
+
+## Data
+
+`data/PROVENANCE.md` records every source, how the two POI datasets were
+reconciled, and where they disagree. The map carries 4,152 locations: named
+establishments from the GTAdb landmark database plus the game's own map POIs
+(robberies, stunt jumps, collectibles, WAiNK locations) from the Fandom
+community map.
 
 ## Credits and scope
 
