@@ -22,11 +22,19 @@ export default function BuckMeCard({
   checking,
   savings,
   perk,
+  sharkCard,
+  realSpent,
+  currency,
 }: {
   tier: BuckMeTier;
   checking: number;
   savings: number;
   perk: string | null;
+  /** Real money spent on Shark Cards and upgrades. */
+  sharkCard: number;
+  /** The real money that has been spent. */
+  realSpent: number;
+  currency: string;
 }) {
   const goal = currentSavingsGoal(savings);
   const reached = completedSavingsGoal(savings);
@@ -105,6 +113,39 @@ export default function BuckMeCard({
             >
               Limit {formatGameBalance(tier.limit)}
             </p>
+          </div>
+
+          {/* Shark Card: the real money spent on the game. */}
+          <div className="mt-3 border-t pt-2.5" style={{ borderColor: `${tier.ink}22` }}>
+            <p
+              className="font-mono text-[10px] uppercase tracking-[0.18em]"
+              style={{ color: tier.ink, opacity: 0.6 }}
+            >
+              Shark Card
+            </p>
+            <p
+              className="mt-0.5 font-mono text-lg font-bold tabular-nums"
+              style={{
+                color: tier.ink,
+                transform: "scaleX(0.94)",
+                transformOrigin: "left center",
+              }}
+            >
+              {currency === "USD" ? "$" : ""}
+              {sharkCard.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+              {currency === "USD" ? "" : ` ${currency}`}
+            </p>
+            {realSpent > 0 && (
+              <p
+                className="mt-0.5 font-mono text-[9px] leading-snug"
+                style={{ color: tier.ink, opacity: 0.62 }}
+              >
+                Real money spent on the game.
+              </p>
+            )}
           </div>
         </div>
       </div>

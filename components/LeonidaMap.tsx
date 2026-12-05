@@ -141,6 +141,11 @@ export default function LeonidaMap({
   }, [layer]);
 
   // --- POI markers -------------------------------------------------------
+  // Markers are kept in a map so that toggling "visited" can restyle the
+  // one that changed. Clearing and rebuilding the whole layer would cost
+  // thousands of canvas paths for a single tick.
+  const poiMarkersRef = useRef<Map<string, L.CircleMarker>>(new Map());
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -149,7 +154,6 @@ export default function LeonidaMap({
       poiLayerRef.current = L.layerGroup().addTo(map);
     }
     const group = poiLayerRef.current;
-    group.clearLayers();
 
     // At low zoom the map is a whole state; thousands of individual dots
     // turn to mush and cost frames. Show a representative subset and let
@@ -164,7 +168,36 @@ export default function LeonidaMap({
       drawn.push(visible[i]);
     }
 
+    const wanted = new Set(drawn.map((poi) => poi.id));
+
+    // Drop markers that are no longer shown.
+    for (const [id, marker] of poiMarkersRef.current) {
+      if (!wanted.has(id)) {
+        group.removeLayer(marker);
+        poiMarkersRef.current.delete(id);
+      }
+    }
+
     for (const poi of drawn) {
+      const existing = poiMarkersRef.current.get(poi.id);
+      if (existing) {
+        // Only the visited state can have changed. Restyling one path is
+        // far cheaper than rebuilding the layer.
+        const visited = visitedPoiIds.has(poi.id);
+        const wasVisited = existing.options.fillColor === "#6df0b2";
+        if (visited !== wasVisited) {
+          existing.setRadius(visited ? 5.5 : 4.75);
+          existing.setStyle({
+            color: visited ? "#6df0b2" : "#17212b",
+            weight: visited ? 2.5 : 1.5,
+          });
+          existing.setTooltipContent(
+            `${poi.name} · ${poi.category}${visited ? " · Visited" : ""}`,
+          );
+        }
+        continue;
+      }
+
       const visited = visitedPoiIds.has(poi.id);
       const color = categoryColor(poi.category);
       const marker = L.circleMarker(gameToLatLng(poi.x, poi.y), {
@@ -180,6 +213,7 @@ export default function LeonidaMap({
       });
       marker.on("click", () => onSelectRef.current(poi));
       marker.addTo(group);
+      poiMarkersRef.current.set(poi.id, marker);
     }
   }, [pois, visiblePoiIds, visitedPoiIds]);
 

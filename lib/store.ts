@@ -16,6 +16,10 @@ type ProgressStore = Progress & {
   setCategory: (category: string | null) => void;
   setSearch: (search: string) => void;
   setActiveChapter: (chapter: string | null) => void;
+  toggleGarage: (name: string) => void;
+  toggleSafehouse: (name: string) => void;
+  setRoute: (start: string | null, end: string | null) => void;
+  setMapFlag: (flag: "enterableOnly" | "hideDemolished", value: boolean) => void;
   reset: () => void;
 };
 
@@ -93,22 +97,53 @@ export const useProgressStore = create<ProgressStore>()(
 
       setActiveChapter: (chapter) => set({ activeChapter: chapter }),
 
+      toggleGarage: (name) =>
+        set((state) => ({
+          ownedGarages: state.ownedGarages.includes(name)
+            ? state.ownedGarages.filter((g) => g !== name)
+            : [...state.ownedGarages, name],
+        })),
+
+      toggleSafehouse: (name) =>
+        set((state) => ({
+          ownedSafehouses: state.ownedSafehouses.includes(name)
+            ? state.ownedSafehouses.filter((s) => s !== name)
+            : [...state.ownedSafehouses, name],
+        })),
+
+      setRoute: (start, end) => set({ routeStart: start, routeEnd: end }),
+
+      setMapFlag: (flag, value) =>
+        set((state) => ({
+          mapPreferences: { ...state.mapPreferences, [flag]: value },
+        })),
+
       reset: () => set({ ...DEFAULT_PROGRESS }),
     }),
     {
       name: "leonida-atlas-progress",
-      version: 4,
+      version: 5,
       migrate: (persistedState) => {
         const state = persistedState as Partial<ProgressStore>;
-        // v4 added BuckMe Family Savings. Wallets saved before that have no
-        // such field, so default it rather than letting it come back
-        // undefined and break every balance read.
+        // v4 added BuckMe Family Savings. v5 added the property trackers,
+        // the route waypoints and the two map flags. Defaults are filled in
+        // for anything saved before, so an old wallet still loads.
         return {
           ...state,
           wallet: {
             ...DEFAULT_PROGRESS.wallet,
             ...state.wallet,
             familySavings: state.wallet?.familySavings ?? 0,
+          },
+          ownedGarages: state.ownedGarages ?? [],
+          ownedSafehouses: state.ownedSafehouses ?? [],
+          routeStart: state.routeStart ?? null,
+          routeEnd: state.routeEnd ?? null,
+          mapPreferences: {
+            ...DEFAULT_PROGRESS.mapPreferences,
+            ...state.mapPreferences,
+            enterableOnly: state.mapPreferences?.enterableOnly ?? false,
+            hideDemolished: state.mapPreferences?.hideDemolished ?? false,
           },
         } as ProgressStore;
       },
@@ -119,6 +154,11 @@ export const useProgressStore = create<ProgressStore>()(
           ...persisted,
           wallet: { ...currentState.wallet, ...persisted.wallet },
           notes: { ...currentState.notes, ...persisted.notes },
+          ownedGarages: persisted.ownedGarages ?? currentState.ownedGarages,
+          ownedSafehouses:
+            persisted.ownedSafehouses ?? currentState.ownedSafehouses,
+          routeStart: persisted.routeStart ?? null,
+          routeEnd: persisted.routeEnd ?? null,
           mapPreferences: {
             ...currentState.mapPreferences,
             ...persisted.mapPreferences,

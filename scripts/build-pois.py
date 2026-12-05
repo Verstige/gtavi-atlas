@@ -164,7 +164,25 @@ SEMANTIC_CATEGORIES = {
     "utilities": "Industrial",
 }
 
-# Values that record status, not category.
+# Values that record status, not category. These are kept as flags on the
+# POI rather than thrown away, because they tell the player something real
+# about the location: whether it can be entered, whether it is confirmed to
+# exist in the finished game, and whether it has been demolished.
+STATUS_FLAGS = {
+    "enterable": "enterable",
+    "unconfirmed": "unconfirmed",
+    "demolished": "demolished",
+    "closed": "closed",
+    "construction": "construction",
+    "reused": "reused",
+    "mirrored": "mirrored",
+    "events": "events",
+    "gtav": "gtav",
+    "fictional": "fictional",
+    "service": "service",
+    "cancelled": "cancelled",
+}
+
 IGNORED_TYPES = {
     "unconfirmed",
     "reused",
@@ -272,6 +290,17 @@ def main():
             name = street
             skipped["unnamed-used-street"] += 1
 
+        types = [str(t).strip().lower() for t in (value[6] or [])]
+        flags = sorted({STATUS_FLAGS[t] for t in types if t in STATUS_FLAGS})
+
+        # The in-game address is the record's own first field, already split
+        # into parts. The real-world address is a separate field that maps
+        # the in-game business onto the Florida address it is modelled on.
+        in_game_address = address
+        real_address = ""
+        if len(value) > 3 and isinstance(value[3], str):
+            real_address = value[3].strip()
+
         pois.append(
             {
                 "id": key,
@@ -282,6 +311,9 @@ def main():
                 "x": round(float(coords[0]), 1),
                 "y": round(float(coords[1]), 1),
                 "source": "landmark",
+                "address": in_game_address,
+                "realAddress": real_address,
+                "flags": flags,
             }
         )
 
@@ -327,6 +359,9 @@ def main():
             else pick_region(candidates, gx, gy)
         )
 
+        popup = marker.get("popup") or {}
+        description = (popup.get("description") or "").strip()
+
         pois.append(
             {
                 "id": f"F{marker.get('id')}",
@@ -338,6 +373,11 @@ def main():
                 "x": round(gx, 1),
                 "y": round(gy, 1),
                 "source": "fandom",
+                # A minority of the community map's markers carry written
+                # instructions, such as exactly which corner of a car park a
+                # basketball hoop is in. Those are worth keeping.
+                "description": description,
+                "flags": [],
             }
         )
         fandom_count += 1
@@ -345,6 +385,45 @@ def main():
     pois.sort(
         key=lambda p: (p["region"], p.get("group") or "", p["category"], p["name"])
     )
+
+    # Match POIs against the NiaDB place descriptions and the safe codes.
+    meowdb = {}
+    codes = {}
+    meowdb_path = os.path.join(DATA, "meowdb-places.json")
+    if os.path.exists(meowdb_path):
+        with open(meowdb_path, encoding="utf-8") as fh:
+            meow = json.load(fh)
+        meowdb = meow.get("places", {})
+        for entry in meow.get("safeCodes", []):
+            codes.setdefault(entry["name"], []).append(entry)
+
+    def normalise(text):
+        return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+    # Index the descriptions by name so a POI can find its entry.
+    meow_by_name = {normalise(name): entry for name, entry in meowdb.items()}
+    code_by_name = {normalise(name): entries for name, entries in codes.items()}
+
+    described = 0
+    coded = 0
+    for poi in pois:
+        key = normalise(poi["name"])
+        if not key:
+            continue
+        entry = meow_by_name.get(key)
+        if entry and entry.get("description"):
+            poi["detail"] = entry["description"]
+            described += 1
+        # Safe codes are keyed by the place, which the POI name usually is.
+        for candidate in (key, normalise(poi.get("address") or "")):
+            entries = code_by_name.get(candidate)
+            if entries:
+                poi["safeCodes"] = [
+                    {"code": e["code"], "owner": e.get("owner", ""), "url": e.get("url", "")}
+                    for e in entries
+                ]
+                coded += 1
+                break
 
     payload = {
         "count": len(pois),
@@ -361,6 +440,10 @@ def main():
     print(f"wrote {len(pois)} POIs to {out_path}")
     print(f"  gtadb landmarks: {landmark_count}")
     print(f"  Fandom map POIs: {fandom_count}")
+    print(f"  with an in-game address: {sum(1 for p in pois if p.get('address'))}")
+    print(f"  with a real-world address: {sum(1 for p in pois if p.get('realAddress'))}")
+    print(f"  with a NiaDB description: {described}")
+    print(f"  with a safe code: {coded}")
     print("  by region:")
     for region, n in collections.Counter(p["region"] for p in pois).most_common():
         print(f"    {region:30s} {n}")

@@ -1,8 +1,17 @@
 /* Static PWA cache for the GitHub Pages project site. */
-const TILE_CACHE = "leonida-tiles-v2";
-const SHELL_CACHE = "leonida-shell-v2";
+const TILE_CACHE = "leonida-tiles-v3";
+const SHELL_CACHE = "leonida-shell-v3";
 const APP_ROOT = self.registration.scope;
 const MANIFEST_URL = new URL("manifest.webmanifest", APP_ROOT).href;
+
+/**
+ * How many tiles to keep.
+ *
+ * The tile pyramid is large, and a player who pans the whole state would
+ * otherwise fill the device's storage. The cap keeps the most recently
+ * used tiles, which are the ones the player is actually looking at.
+ */
+const MAX_TILES = 3000;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -28,6 +37,15 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** Trim the tile cache down to the cap, dropping the oldest entries. */
+async function trimTileCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_TILES) return;
+  // Cache keys are returned in insertion order, so the front is oldest.
+  const excess = keys.slice(0, keys.length - MAX_TILES);
+  await Promise.all(excess.map((key) => cache.delete(key)));
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -42,7 +60,10 @@ self.addEventListener("fetch", (event) => {
         if (cached) return cached;
         try {
           const response = await fetch(request);
-          if (response.ok) await cache.put(request, response.clone());
+          if (response.ok) {
+            await cache.put(request, response.clone());
+            trimTileCache(cache);
+          }
           return response;
         } catch {
           return new Response("", { status: 504 });

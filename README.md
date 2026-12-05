@@ -6,11 +6,22 @@ The money readout in the top right of the map sits where the game puts it: green
 
 The bottom sheet can be dragged down to collapse it and reveal the whole map, and swiped up to bring the filters back.
 
+Tapping any marker opens a card explaining what it is. The explanation comes from the GTA Wiki, so a Stunt Jump tells you how stunt jumps work and a Bank tells you how robberies work. Locations also carry their in-game street address, the Florida address they are modelled on, and whether they can be entered, were demolished, or are unconfirmed.
+
+The **Collect** tab holds the checklist of things worth finding, the garages you have bought and the safehouses you hold, and a distance tool that measures the straight-line distance and bearing between any two places on the map.
+
 Progress is stored only in this browser on this device. The app does not connect to Rockstar, PlayStation Network, or a game save, and it does not read a character or online account.
 
 ## Install on a phone
 
 Open the Pages link in Safari on iPhone, tap **Share → Add to Home Screen**. On Android, open the link in Chrome and choose **Install app** or **Add to Home screen**. The app shell and map tiles you have opened are cached for offline use.
+
+## Safe codes
+
+32 safe codes are attached to the locations they belong to, so tapping a
+safe shows its code without leaving the map. Twelve of them name the gang
+whose operation the safe belongs to: Kolt & Associates, San4San, M7, La
+Polilla Negra, The Guardia Brothers, The Final Chapter and Kingfishers.
 
 ## The wallet
 

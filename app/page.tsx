@@ -27,6 +27,10 @@ const LeonidaMap = dynamic(() => import("@/components/LeonidaMap"), {
 
 const BuckMeCard = dynamic(() => import("@/components/BuckMeCard"));
 const GtaHud = dynamic(() => import("@/components/GtaHud"));
+const PoiDetail = dynamic(() => import("@/components/PoiDetail"));
+const Checklist = dynamic(() => import("@/components/Checklist"));
+const PropertyTracker = dynamic(() => import("@/components/PropertyTracker"));
+const RoutePlanner = dynamic(() => import("@/components/RoutePlanner"));
 
 type ChapterDoc = {
   chapters: Chapter[];
@@ -46,7 +50,19 @@ type ChapterDoc = {
       price_range: string;
       total_cost: string;
     };
-    garages_free_from_story?: { name: string; location: string; unlock: string }[];
+    garages_free_from_story?: {
+      name: string;
+      location: string;
+      unlock: string;
+      slots?: number;
+    }[];
+    purchasable_garages_named?: {
+      name: string;
+      location: string;
+      price: string;
+      capacity: number;
+      note?: string;
+    }[];
   };
 };
 
@@ -61,7 +77,7 @@ const LAYER_LABELS: Record<MapLayer, string> = {
 
 export default function AtlasPage() {
   const [focusedPoi, setFocusedPoi] = useState<Poi | null>(null);
-  const [panel, setPanel] = useState<"map" | "story" | "wallet">("map");
+  const [panel, setPanel] = useState<"map" | "story" | "collect" | "wallet">("map");
 
   const careerPercent = useProgressStore((s) => s.careerPercent);
   const setCareerProgress = useProgressStore((s) => s.setCareerProgress);
@@ -80,10 +96,20 @@ export default function AtlasPage() {
   const setRegion = useProgressStore((s) => s.setRegion);
   const setCategory = useProgressStore((s) => s.setCategory);
   const setSearchFilter = useProgressStore((s) => s.setSearch);
+  const setMapFlag = useProgressStore((s) => s.setMapFlag);
+  const ownedGarages = useProgressStore((s) => s.ownedGarages);
+  const ownedSafehouses = useProgressStore((s) => s.ownedSafehouses);
+  const toggleGarage = useProgressStore((s) => s.toggleGarage);
+  const toggleSafehouse = useProgressStore((s) => s.toggleSafehouse);
+  const routeStart = useProgressStore((s) => s.routeStart);
+  const routeEnd = useProgressStore((s) => s.routeEnd);
+  const setRoute = useProgressStore((s) => s.setRoute);
   const layer = mapPreferences.layer;
   const activeRegion = mapPreferences.region;
   const activeCategory = mapPreferences.category;
   const search = mapPreferences.search;
+  const enterableOnly = mapPreferences.enterableOnly;
+  const hideDemolished = mapPreferences.hideDemolished;
   const hasLocationFilters = Boolean(search.trim() || activeRegion || activeCategory);
 
   const [walletDraft, setWalletDraft] = useState<typeof wallet | null>(null);
@@ -92,6 +118,7 @@ export default function AtlasPage() {
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [savedNoteKey, setSavedNoteKey] = useState<string | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
+  const [routePicking, setRoutePicking] = useState<"start" | "end" | null>(null);
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
   const [sheetDrag, setSheetDrag] = useState<number | null>(null);
   const sheetPointerStart = useRef<number | null>(null);
@@ -101,6 +128,65 @@ export default function AtlasPage() {
   const missionBriefRef = useRef<HTMLDivElement | null>(null);
 
   const visitedPoiIds = useMemo(() => new Set(visitedPois), [visitedPois]);
+
+  /**
+   * Garages the player could own.
+   *
+   * GTA VI has no purchasable businesses. The only property for sale is a
+   * garage for storing vehicles, and a few more are handed over by the
+   * story. Both lists come from the compiled property data.
+   */
+  const garages = useMemo(() => {
+    const props = chaptersDoc.properties;
+    const forSale = (props.purchasable_garages_named ?? []).map((garage) => ({
+      name: garage.name,
+      location: `${garage.location} · ${garage.price}`,
+      unlock: garage.note ?? "",
+      slots: garage.capacity,
+    }));
+    const fromStory = (props.garages_free_from_story ?? []).map((garage) => ({
+      name: garage.name,
+      location: garage.location,
+      unlock: garage.unlock,
+      slots: garage.slots,
+    }));
+    return [...forSale, ...fromStory];
+  }, []);
+
+  const safehouses = useMemo(
+    () => chaptersDoc.safehouses?.list ?? [],
+    [],
+  );
+
+  /**
+   * The sets of locations worth finding.
+   *
+   * The community map already groups its markers into families such as
+   * Stunts, Collectible Cards and Robberies. Each group becomes a
+   * checklist the player ticks off by marking places visited.
+   */
+  const checklistGroups = useMemo(() => {
+    const byGroup = new Map<string, Poi[]>();
+    for (const poi of pois) {
+      const group = poi.group;
+      if (!group) continue;
+      const list = byGroup.get(group) ?? [];
+      list.push(poi);
+      byGroup.set(group, list);
+    }
+    return [...byGroup.entries()]
+      .map(([name, groupPois]) => ({ name, pois: groupPois }))
+      .sort((a, b) => b.pois.length - a.pois.length);
+  }, [pois]);
+
+  const routeStartPoi = useMemo(
+    () => (routeStart ? (pois.find((p) => p.id === routeStart) ?? null) : null),
+    [pois, routeStart],
+  );
+  const routeEndPoi = useMemo(
+    () => (routeEnd ? (pois.find((p) => p.id === routeEnd) ?? null) : null),
+    [pois, routeEnd],
+  );
 
   const missionSequence = useMemo(
     () =>
@@ -273,6 +359,14 @@ export default function AtlasPage() {
     return pois.filter((p) => {
       if (activeRegion && p.region !== activeRegion) return false;
       if (activeCategory && p.category !== activeCategory) return false;
+
+      // Locations that no longer exist in the finished game are worth
+      // hiding by default, because driving to one is a wasted trip.
+      if (hideDemolished && p.flags?.includes("demolished")) return false;
+
+      // Only locations the player can walk into.
+      if (enterableOnly && !p.flags?.includes("enterable")) return false;
+
       if (
         query &&
         !p.name.toLowerCase().includes(query) &&
@@ -282,7 +376,7 @@ export default function AtlasPage() {
       }
       return true;
     });
-  }, [search, activeRegion, activeCategory]);
+  }, [search, activeRegion, activeCategory, enterableOnly, hideDemolished]);
 
   const visiblePoiIds = useMemo(
     () => new Set(filteredPois.map((p) => p.id)),
@@ -294,9 +388,21 @@ export default function AtlasPage() {
     [],
   );
 
-  const handleSelectPoi = useCallback((poi: Poi) => {
-    setFocusedPoi(poi);
-  }, []);
+  const handleSelectPoi = useCallback(
+    (poi: Poi) => {
+      setFocusedPoi(poi);
+      // While the route planner is waiting for a waypoint, the next map
+      // tap sets it rather than only opening the detail card.
+      if (routePicking === "start") {
+        setRoute(poi.id, routeEnd);
+        setRoutePicking(null);
+      } else if (routePicking === "end") {
+        setRoute(routeStart, poi.id);
+        setRoutePicking(null);
+      }
+    },
+    [routePicking, routeStart, routeEnd, setRoute],
+  );
 
   const onCareerChange = useCallback(
     (value: number) => setCareerProgress(Math.round(value), missionOrder),
@@ -459,6 +565,7 @@ export default function AtlasPage() {
             [
               ["map", "Map"],
               ["story", "Story"],
+              ["collect", "Collect"],
               ["wallet", "Wallet"],
             ] as const
           ).map(([key, label]) => (
@@ -492,6 +599,28 @@ export default function AtlasPage() {
                   placeholder="Ocean Beach, barber, marina..."
                   className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 text-sm text-[#172431] placeholder:text-[#71808e] outline-none focus:border-[#8c9dad]"
                 />
+              </div>
+
+              <div>
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  Show
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  <FilterChip
+                    active={hideDemolished}
+                    onClick={() => setMapFlag("hideDemolished", !hideDemolished)}
+                    label="Hide demolished"
+                  />
+                  <FilterChip
+                    active={enterableOnly}
+                    onClick={() => setMapFlag("enterableOnly", !enterableOnly)}
+                    label="Enterable only"
+                  />
+                </div>
+                <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-[#8a97a6]">
+                  {filteredPois.length.toLocaleString()} of{" "}
+                  {pois.length.toLocaleString()} shown
+                </p>
               </div>
 
               <div>
@@ -797,6 +926,63 @@ export default function AtlasPage() {
             </div>
           )}
 
+          {panel === "collect" && (
+            <div className="space-y-6 px-5 py-4">
+              <div>
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  Checklist
+                </h3>
+                <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#8a97a6]">
+                  Progress across the sets of things worth finding. Tick a
+                  place off by marking it visited on the map.
+                </p>
+              </div>
+
+              <Checklist
+                groups={checklistGroups}
+                pois={pois}
+                visitedPoiIds={visitedPoiIds}
+                onSelect={handleSelectPoi}
+              />
+
+              <div className="border-t border-[#dce4ea] pt-5">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  Property
+                </h3>
+                <p className="mt-1 mb-3 font-mono text-[11px] leading-relaxed text-[#8a97a6]">
+                  Garages you have bought and safehouses you currently hold.
+                </p>
+                <PropertyTracker
+                  garages={garages}
+                  safehouses={safehouses}
+                  ownedGarages={ownedGarages}
+                  ownedSafehouses={ownedSafehouses}
+                  onToggleGarage={toggleGarage}
+                  onToggleSafehouse={toggleSafehouse}
+                />
+              </div>
+
+              <div className="border-t border-[#dce4ea] pt-5">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  Distance
+                </h3>
+                <div className="mt-3">
+                  <RoutePlanner
+                    start={routeStartPoi}
+                    end={routeEndPoi}
+                    onPickStart={() => setRoutePicking("start")}
+                    onPickEnd={() => setRoutePicking("end")}
+                    onClear={() => {
+                      setRoutePicking(null);
+                      setRoute(null, null);
+                    }}
+                    onGoTo={(poi) => setFocusedPoi(poi)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {panel === "wallet" && (
             <div className="space-y-5 px-5 py-4">
               <div>
@@ -895,6 +1081,9 @@ export default function AtlasPage() {
                   checking={displayedWallet.bankBalance}
                   savings={displayedWallet.familySavings ?? 0}
                   perk={buckMeTier.perk}
+                  sharkCard={displayedWallet.realMoneySpent}
+                  realSpent={displayedWallet.realMoneySpent}
+                  currency={displayedWallet.currency}
                 />
 
                 <div className="mt-4">
@@ -1078,62 +1267,23 @@ export default function AtlasPage() {
         </div>
 
         {focusedPoi && (
-          <div className="safe-bottom absolute left-3 right-3 z-[900] max-w-sm rounded-lg border border-[#d4dee6] bg-white/95 p-4 shadow-xl backdrop-blur lg:left-4 lg:right-auto">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-medium text-[#172431]">
-                  {focusedPoi.name}
-                </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-[#687785]">
-                  {focusedPoi.district} · {focusedPoi.region}
-                </p>
-              </div>
-              <button
-                onClick={() => setFocusedPoi(null)}
-                className="shrink-0 rounded p-1 font-mono text-[#687785] transition-colors hover:text-[#172431]"
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-            <label className="mt-3 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#667583]">
-              Location note
-              <textarea
-                value={noteDrafts[`poi:${focusedPoi.id}`] ?? notes[`poi:${focusedPoi.id}`] ?? ""}
-                onChange={(event) => {
-                  setNoteDrafts((drafts) => ({
-                    ...drafts,
-                    [`poi:${focusedPoi.id}`]: event.target.value,
-                  }));
-                  setSavedNoteKey(null);
-                }}
-                rows={2}
-                placeholder="Route, collectible, or reminder…"
-                className="mt-1 w-full resize-y rounded-md border border-[#d6e0e7] bg-[#f8fafb] px-2.5 py-2 font-sans text-[12px] normal-case tracking-normal text-[#233544] outline-none focus:border-[#6a9a7c]"
-              />
-            </label>
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => saveNote(`poi:${focusedPoi.id}`)}
-                className="rounded-md border border-[#c9d8cf] bg-[#f1f8f3] px-3 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-[#287d53]"
-              >
-                {savedNoteKey === `poi:${focusedPoi.id}` ? "Saved" : "Save note"}
-              </button>
-              <button
-                onClick={() => togglePoi(focusedPoi.id)}
-                className={`flex-1 rounded-md border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
-                  visitedPoiIds.has(focusedPoi.id)
-                    ? "border-[#8bb99d] bg-[#e9f6ef] text-[#246b46]"
-                    : "border-[#d4dee6] text-[#536474] hover:text-[#172431]"
-                }`}
-              >
-                {visitedPoiIds.has(focusedPoi.id) ? "Visited" : "Mark visited"}
-              </button>
-              <span className="font-mono text-[11px] text-[#71808e]">
-                {Math.round(focusedPoi.x)}, {Math.round(focusedPoi.y)}
-              </span>
-            </div>
+          <div className="safe-bottom absolute left-3 right-3 z-[900] max-h-[62dvh] overflow-y-auto overscroll-contain rounded-lg border border-[#d4dee6] bg-white/95 p-4 shadow-xl backdrop-blur lg:left-4 lg:right-auto lg:max-w-sm">
+            <PoiDetail
+              key={focusedPoi.id}
+              poi={focusedPoi}
+              visited={visitedPoiIds.has(focusedPoi.id)}
+              note={notes[`poi:${focusedPoi.id}`] ?? ""}
+              onToggleVisited={() => togglePoi(focusedPoi.id)}
+              onSaveNote={(value) => {
+                setNoteDrafts((drafts) => ({
+                  ...drafts,
+                  [`poi:${focusedPoi.id}`]: value,
+                }));
+                saveNote(`poi:${focusedPoi.id}`);
+              }}
+              onClose={() => setFocusedPoi(null)}
+              onLocate={() => setFocusedPoi({ ...focusedPoi })}
+            />
           </div>
         )}
       </section>

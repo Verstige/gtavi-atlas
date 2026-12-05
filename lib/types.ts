@@ -23,6 +23,43 @@ export type Poi = {
   category: string;
   x: number;
   y: number;
+  source: "landmark" | "fandom";
+  /** Set name for the community map's families of locations. */
+  group?: string;
+  /** In-game street address, when the source has one. */
+  address?: string;
+  /** The Florida address the in-game location is modelled on. */
+  realAddress?: string;
+  /** Gameplay state, e.g. enterable, demolished, unconfirmed. */
+  flags?: string[];
+  /** Written description, when a source provides one. */
+  description?: string;
+  /** Written description from the NiaDB place index. */
+  detail?: string;
+  /** Safe codes for this location. */
+  safeCodes?: { code: string; owner: string; url: string }[];
+};
+
+/**
+ * A reference card for a category of location.
+ *
+ * These explain what an activity is and how it works, rather than just
+ * naming it. The prose comes from the GTA Wiki, the list rows from its
+ * tables, and the summary from the NiaDB place index.
+ */
+export type CategoryReference = {
+  category: string;
+  /** Short line shown under the title. */
+  summary?: string;
+  /** Longer explanation of the mechanic. */
+  prose?: string;
+  /** List rows, one per entry. */
+  rows?: string[];
+  /** Where the prose came from. */
+  wikiPage?: string;
+  wikiUrl?: string;
+  /** Whether the source page is specific to GTA VI. */
+  viRelevant?: boolean;
 };
 
 export type ChapterMission = {
@@ -99,11 +136,22 @@ export type Progress = {
   };
   activeChapter: string | null;
   notes: Record<string, string>;
+  /** Garages the player has bought. */
+  ownedGarages: string[];
+  /** Safehouses the player currently holds. */
+  ownedSafehouses: string[];
+  /** Route planner waypoints. */
+  routeStart: string | null;
+  routeEnd: string | null;
   mapPreferences: {
     layer: MapLayer;
     region: Region | null;
     category: string | null;
     search: string;
+    /** Only show locations the player can walk into. */
+    enterableOnly: boolean;
+    /** Hide locations that no longer exist in the finished game. */
+    hideDemolished: boolean;
   };
 };
 
@@ -120,10 +168,16 @@ export const DEFAULT_PROGRESS: Progress = {
   },
   activeChapter: null,
   notes: {},
+  ownedGarages: [],
+  ownedSafehouses: [],
+  routeStart: null,
+  routeEnd: null,
   mapPreferences: {
     layer: "day",
     region: null,
     category: null,
     search: "",
+    enterableOnly: false,
+    hideDemolished: false,
   },
 };

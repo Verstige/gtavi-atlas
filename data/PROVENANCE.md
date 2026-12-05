@@ -40,7 +40,24 @@ tile indices in both axes.
 compared against each landmark's known geography. A tile showing rural roads
 where the world says "city" would have proved the math wrong; it did not.
 
-## Points of interest
+### Per-location detail
+
+The landmark records carry more than a name and a position, and the
+builder now keeps all of it:
+
+| Field | Source | Coverage |
+|---|---|---|
+| In-game address | the record's own address field | 2,139 |
+| Real-world address | the record's parallel address field | 1,307 |
+| Gameplay flags | the record's type list | 388 enterable, 313 unconfirmed, 103 demolished, 47 closed |
+
+The gameplay flags are the useful ones. `enterable` marks a building the
+player can walk into, `demolished` marks one that no longer exists in the
+finished game, and `unconfirmed` marks one whose position is not settled.
+The map can now filter on the first two, so a player does not drive across
+the state to a gas station that was demolished.
+
+### Points of interest
 
 Two sources, merged in `scripts/build-pois.py`.
 
@@ -162,6 +179,60 @@ disagree:
 
 The GTA Wiki Fandom mirror is a stale snapshot with Chapters 4 and 5 as
 stubs; `gta.wiki` is the live mirror.
+
+## Reference cards
+
+Tapping a marker opens a card that explains what the place is. The
+explanation comes from three sources, used in order of how specific they
+are:
+
+1. The **community map's own marker description**, where it has one. Only
+   28 of its 2,037 markers carry text, but that text is the most useful
+   kind: "In the corner of Surfside Dr and Nautilus Ln behind the
+   Crastenburg Key Lento Resort". These are stored on the POI itself.
+2. The **NiaDB place index**, which carries a written line about 149 named
+   businesses, such as "A strip club in Downtown Vice City. Its card set
+   pictures \"dancers from NINE1NINE in Downtown.\"". 84 of the app's
+   locations match one.
+3. The **GTA Wiki**, for the mechanic behind a category. Its pages are
+   read through the MediaWiki API at `gta.wiki`, which is the live mirror
+   and is reachable, unlike the Cloudflare-gated Fandom one.
+
+### Wiki page selection
+
+Page titles were not guessed. Every candidate is fetched and scored on its
+actual content, because the wiki names pages inconsistently and many
+candidates are redirects to titles that do not exist. A page is only
+accepted when it carries usable prose.
+
+| | Count |
+|---|---|
+| Categories attempted | 83 |
+| Cards with usable prose or rows | 56 |
+| Cards specific to GTA VI | 46 |
+
+### Problems found and how they were handled
+
+- The wiki abbreviates game names as templates, so `{{VI}}` and `{{S}}`.
+  Stripping templates outright left broken sentences like "appearing in
+  and". The abbreviations are expanded to their full names first.
+- Image links carry a caption after the size hints, which reads as a
+  stray fragment once the markup is removed. Image links are dropped.
+- A table cell can carry attributes before its value, written as
+  `|rowspan="3"|Value`. Reading the cell naively produced rows beginning
+  with `rowspan="3"`, which are filtered out.
+- Several wiki pages are franchise-wide rather than GTA VI specific.
+  "Collectibles" lists GTA 2 tokens, and "Car Wash" lists locations from
+  every game. Showing those next to a GTA VI marker would be worse than
+  showing nothing, so a page's table is only used when the page is about
+  the sixth game and no row names another title.
+
+### Safe codes
+
+32 safe codes, from the NiaDB safe code index. Twelve belong to a gang's
+operation and name the owner: Kolt & Associates, San4San, M7, La Polilla
+Negra, The Guardia Brothers and The Final Chapter. The rest are general
+safes scattered across the state.
 
 ## Player data
 

@@ -1,0 +1,943 @@
+{
+ "places": {
+  "NINE1NINE": {
+   "name": "NINE1NINE",
+   "description": "A strip club in Downtown Vice City. Its card set pictures \"dancers from NINE1NINE in Downtown.\"",
+   "url": "https://meowdb.com/gta6/map/downtown-vice-city"
+  },
+  "Jack of Hearts": {
+   "name": "Jack of Hearts",
+   "description": "Boobie Ike's strip club in Crosstown. Its card set pictures \"dancers from the Jack of Hearts in Crosstown,\" and Dre'Quan gives the same address on the phone.",
+   "url": "https://meowdb.com/gta6/map/crosstown"
+  },
+  "Delights Cabaret": {
+   "name": "Delights Cabaret",
+   "description": "A Port Gellhorn strip club with local talent, multiple stages and private dances, as its map card puts it.",
+   "url": "https://meowdb.com/gta6/map/port-gellhorn"
+  },
+  "Dancer cards": {
+   "name": "Dancer cards",
+   "description": "Each club has its own collectible card set: NINE1NINE Dancers, Jack of Hearts Dancers and Delights Dancers.",
+   "url": "https://meowdb.com/gta6/collectibles/cards"
+  },
+  "Robbing Delights": {
+   "name": "Robbing Delights",
+   "description": "Afternoon Delight, a Chapter 2 mission, is a robbery at Delights: find a way backstage, rob the safe and escape the bikers.",
+   "url": "https://meowdb.com/gta6/missions/afternoon-delight"
+  },
+  "Blanc & Giroux": {
+   "name": "Blanc & Giroux",
+   "description": "Jewelry store.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Roval Jewelry": {
+   "name": "Roval Jewelry",
+   "description": "Jewelry store.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Three Sheets Liquor": {
+   "name": "Three Sheets Liquor",
+   "description": "A liquor-store name shown during the rum favor.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Pay 'n' Spray - La Perle": {
+   "name": "Pay 'n' Spray - La Perle",
+   "description": "The garage card says it repairs and resprays cars to lower recognition, and buys and registers vehicles with standard trackers.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "NINE1NINE map card": {
+   "name": "NINE1NINE map card",
+   "description": "Its map card reads: \"Vice City's very own ultra nightclub-strip club hybrid where luxury hospitality is delivered to private VIP lounges. A top destination for the wealthy and famous.\"",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Private dance at NINE1NINE": {
+   "name": "Private dance at NINE1NINE",
+   "description": "Inside NINE1NINE, a dancer's prompt offers PRIVATE DANCE for $300, beside GREET.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "VIP from a club host": {
+   "name": "VIP from a club host",
+   "description": "At a club in another video, the host's prompt offers VIP for $1,000, beside GREET.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Partner notice at the Jack of Hearts": {
+   "name": "Partner notice at the Jack of Hearts",
+   "description": "At the Jack of Hearts, one video shows the notice \"You can't start this task with your partner.\" It doesn't say which task.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Only Raw Records": {
+   "name": "Only Raw Records",
+   "description": "The label Boobie Ike runs with Dre'Quan Priest. The Real Dimez just signed to it.",
+   "url": "https://meowdb.com/gta6/characters/dre-quan-priest"
+  },
+  "Brian Heder's boat yard": {
+   "name": "Brian Heder's boat yard",
+   "description": "Where Brian and his third wife, Lori, still move product in the Keys.",
+   "url": "https://meowdb.com/gta6/characters/brian-heder"
+  },
+  "Allied Crystal sugar refinery": {
+   "name": "Allied Crystal sugar refinery",
+   "description": "Ambrosia's main employer.",
+   "url": "https://meowdb.com/gta6/map/ambrosia"
+  },
+  "Paradise Garage": {
+   "name": "Paradise Garage",
+   "description": "A garage in Watson Bay with a weapon locker and a place to fence stolen goods. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "Electric Fang Tattoo": {
+   "name": "Electric Fang Tattoo",
+   "description": "Stockyard's ink bar, with over 50 tattoos designed by the artist collective FAILE. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "Stock 305": {
+   "name": "Stock 305",
+   "description": "Stockyard's streetwear store, with exclusive looks for Jason and Lucia. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "Sara's Unisex Salon": {
+   "name": "Sara's Unisex Salon",
+   "description": "Facial hair for Jason, makeup and nails for Lucia, known for edgy styles and creative buzzcuts. Ultimate Edition. Its menu prices are on the barbers page.",
+   "url": "https://meowdb.com/gta6/barbers"
+  },
+  "Barnacle Beauties": {
+   "name": "Barnacle Beauties",
+   "description": "A laid-back unisex salon with a relaxed beach feel. Barbers has its styles and prices.",
+   "url": "https://meowdb.com/gta6/barbers"
+  },
+  "Kurt's Barber Shop": {
+   "name": "Kurt's Barber Shop",
+   "description": "A barber shop on the map's Hair & Beauty list. Barbers has its cuts and prices.",
+   "url": "https://meowdb.com/gta6/barbers"
+  },
+  "Rideout Customs": {
+   "name": "Rideout Customs",
+   "description": "A mod shop for detailed interiors, rims and donk styling on ordinary cars. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "One-Eyed Willie's": {
+   "name": "One-Eyed Willie's",
+   "description": "A Lake Leonida mod shop for off-road mods and hand-painted paint jobs. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "PTT YOUNGIN$ Illegal Goods Store": {
+   "name": "PTT YOUNGIN$ Illegal Goods Store",
+   "description": "The compound of a Southside Vice City gang. Raid it and get out with the goods. Ultimate Edition.",
+   "url": "https://meowdb.com/gta6/editions"
+  },
+  "Chacey's": {
+   "name": "Chacey's",
+   "description": "A Western-style fast-food chain known for stacked sandwiches. The Downtown branch is counter service only.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Peewees": {
+   "name": "Peewees",
+   "description": "A fast-food chain, south Leonida's favorite for fried chicken. The Downtown branch is counter service only.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Aunt Zola's Soul Food": {
+   "name": "Aunt Zola's Soul Food",
+   "description": "A family-run soul food restaurant in La Perle, with Haitian meals and drinks.",
+   "url": "https://meowdb.com/gta6/map/la-perle"
+  },
+  "Lovemunch": {
+   "name": "Lovemunch",
+   "description": "An organic deli with healthy food and drinks. One is in Downtown, in the curved marina arcade beside Milk King, and its menu is under Menus and prices.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "The Rusty Anchor": {
+   "name": "The Rusty Anchor",
+   "description": "A seafront dive bar in Key Lento where locals and tourists hang out. In one save its merch menu offered the Rusty Anchor T-Shirt in Aquamarine for $40, and after the purchase it read Purchased and Owned. The Honey cap and the White T-shirt show FREE behind a lock: Wet T-shirt contest prize. Right after the merch menu in that video, the bar counter offered Key Lento Iced Tea ($18), Piña Colada ($14) and Mudslide ($13), and a moment later the game showed + Key Lento Iced Tea. The contest winner is Cal. He invites Jason for drinks (\"Brewssssss?\", and the map card says Cal said he was going to the Rusty Anchor). A later text reads: \"Last time we were at the Rusty I guess I won a wet tshirt contest??\" He's too embarrassed to pick up the prize, so it's yours: the cap then shows FREE with no lock, at the merch in the back of the bar.",
+   "url": "https://meowdb.com/gta6/weather"
+  },
+  "Dale's Shopwell": {
+   "name": "Dale's Shopwell",
+   "description": "A roadside convenience store selling snacks, drinks and smokes. Its map card shows low security and a take value of $50 to $500.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Key Lento Mini Mart": {
+   "name": "Key Lento Mini Mart",
+   "description": "A big roadside convenience store selling snacks, drinks and smokes.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Ocean View Poolside Bar": {
+   "name": "Ocean View Poolside Bar",
+   "description": "A poolside bar and party spot at the Ocean View Hotel in Ocean Beach, serving beer, frozen cocktails and other drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Ocean View Rooftop Bar": {
+   "name": "Ocean View Rooftop Bar",
+   "description": "A rooftop bar at the Ocean View Hotel in Ocean Beach, for cocktails and other drinks. Its neon sign hangs over the lift lobby.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Marbles - Key Lento": {
+   "name": "Marbles - Key Lento",
+   "description": "The burger chain's Key Lento branch. Its card says this one is dine-in only.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Tiki Touchdown": {
+   "name": "Tiki Touchdown",
+   "description": "A sports bar and grill in Key Lento. The poster on its door reads \"It's not goodbye... It's see you next season!\"",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Shrimp & Save": {
+   "name": "Shrimp & Save",
+   "description": "A colorful seafood restaurant in Key Lento, serving sandwiches and drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Tucker's Citrus Farms Cafe": {
+   "name": "Tucker's Citrus Farms Cafe",
+   "description": "A roadside farm shop in Kelly County, selling sandwiches, drinks and ice cream from a window counter.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Little Cuba Souvenir Store": {
+   "name": "Little Cuba Souvenir Store",
+   "description": "A neighborhood souvenir store in Little Cuba, selling accessories, summer wear and Cuban apparel. The map files it under Souvenir.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Huck's Pump N Go": {
+   "name": "Huck's Pump N Go",
+   "description": "A rural convenience store at a gas station in Grayson, beside the Pay 'n' Spray, selling smokes and other essentials. One card read Currently closed, with Low security and a take value of $200 to $1,000.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Eberstarr Eatery": {
+   "name": "Eberstarr Eatery",
+   "description": "A Watson Bay eatery a few doors from Sloppy Molly's, in the same long building as the Eberstarr Inn.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Mamma Cita's Cafe - Downtown": {
+   "name": "Mamma Cita's Cafe - Downtown",
+   "description": "Coffee, baked goods and sandwiches at the chain's Downtown branch.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Pink Deck Bar": {
+   "name": "Pink Deck Bar",
+   "description": "The bar at NINE1NINE in Downtown, serving champagne, cocktails and other drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Torreri Bread - Downtown": {
+   "name": "Torreri Bread - Downtown",
+   "description": "A Downtown bakery on Shoreline Dr, part of a chain serving fresh coffee, baked goods and sandwiches.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "WHS - Downtown": {
+   "name": "WHS - Downtown",
+   "description": "The WHS shoe chain's Downtown branch, selling discount sneakers, boots and sandals.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Alderney Joe's - Downtown": {
+   "name": "Alderney Joe's - Downtown",
+   "description": "A casual sandwich chain's Downtown shop, serving subs, snacks and drinks. Its sign reads Deli & Sandwiches.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Brewtiful Coffee Co. - Downtown": {
+   "name": "Brewtiful Coffee Co. - Downtown",
+   "description": "A trendy coffee shop chain with fresh coffee and baked goods. This branch is in Downtown.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Spin-itch! - Downtown": {
+   "name": "Spin-itch! - Downtown",
+   "description": "An organic deli in Downtown serving healthy food and drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Milk King - Downtown": {
+   "name": "Milk King - Downtown",
+   "description": "Ice cream, shakes and donuts to go, in Downtown's curved marina arcade.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Volcano Coffee Co. - Downtown": {
+   "name": "Volcano Coffee Co. - Downtown",
+   "description": "Specialty coffee and baked goods in Downtown. The storefront spells the name out: Volcano Coffee Company.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Down Time Café": {
+   "name": "Down Time Café",
+   "description": "A small cafe on SW 1st Ave in Downtown, serving coffee, snacks and sandwiches. Its sign says Open 24 Hours.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "The Vault": {
+   "name": "The Vault",
+   "description": "A Downtown nightclub for underground electronic music. Its card describes all-day and all-night raves to world-class DJs.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "The Good Dough Bagel Co. - Peacock Bay": {
+   "name": "The Good Dough Bagel Co. - Peacock Bay",
+   "description": "A counter-service bakery in a Peacock Bay mall by a rail stop, good for a cheap bite to eat.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Voodoo Tiki": {
+   "name": "Voodoo Tiki",
+   "description": "A tropical-themed bar at Bounty Plaza mall in Peacock Bay, the same mall block as The Good Dough Bagel Co. It serves beer, cocktails and other drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Milk King - Peacock Bay": {
+   "name": "Milk King - Peacock Bay",
+   "description": "The dessert chain's Peacock Bay branch: ice cream, shakes and donuts to go.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "The Savannah Restaurant & Bar": {
+   "name": "The Savannah Restaurant & Bar",
+   "description": "A bar by the Waxman Island pier serving beer, cocktails and other drinks.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "WHS - Little Cuba": {
+   "name": "WHS - Little Cuba",
+   "description": "A shoe store selling discount sneakers, boots and sandals.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Urban Legendz": {
+   "name": "Urban Legendz",
+   "description": "A neighborhood clothing store selling streetwear and accessories.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Eris": {
+   "name": "Eris",
+   "description": "A multi-level Eris store at the Sahara Arena selling branded clothes, shoes and accessories. Sportswear.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Endzone": {
+   "name": "Endzone",
+   "description": "A jersey chain selling team clothes, shoes and accessories. There is one Downtown.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Podium Sports": {
+   "name": "Podium Sports",
+   "description": "A shoe store for sneakers and accessories. There is one Downtown.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Flip Flop House": {
+   "name": "Flip Flop House",
+   "description": "A cheap shoe store selling sandals, sneakers and accessories.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Nifty Threads Island Wear": {
+   "name": "Nifty Threads Island Wear",
+   "description": "A vintage store with bargain clothes, shoes and accessories, in Key Lento. Thrift.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Dr Froogal": {
+   "name": "Dr Froogal",
+   "description": "Another vintage store with bargain clothes, shoes and accessories. Thrift.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Key Lento Kahuna": {
+   "name": "Key Lento Kahuna",
+   "description": "A waterside souvenir store selling accessories and summer wear, in Mariana County.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Washed Ashore Souvenirs": {
+   "name": "Washed Ashore Souvenirs",
+   "description": "A souvenir store in a mall, selling accessories and summer wear.",
+   "url": "https://meowdb.com/gta6/clothes"
+  },
+  "Vice Vinyl": {
+   "name": "Vice Vinyl",
+   "description": "A mod shop specializing in custom wraps and liveries.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Capri Classic": {
+   "name": "Capri Classic",
+   "description": "A mod shop with custom parts and American muscle cosmetics.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Moses's auto shop": {
+   "name": "Moses's auto shop",
+   "description": "Moses buys low-key untracked vehicles, offers repairs and resprays, and registers them as personal vehicles for a fee.",
+   "url": "https://meowdb.com/gta6/npcs/moses"
+  },
+  "Stockyard Speedshop": {
+   "name": "Stockyard Speedshop",
+   "description": "A mod shop for custom parts and old-school looks. The map files it under hot rods.",
+   "url": "https://meowdb.com/gta6/vehicles"
+  },
+  "Stockyard Speedshop Rentals": {
+   "name": "Stockyard Speedshop Rentals",
+   "description": "Rent a car here for a fee.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Gas stations": {
+   "name": "Gas stations",
+   "description": "Gas - Key Lento, Gas - Bayside and the rest fill you up or give your car a quick service.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Dunk's Trailer": {
+   "name": "Dunk's Trailer",
+   "description": "A drop-off for stolen goods. Its card rates narcotics and jewelry Low, and marked bills Very low.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Electric Boulevard": {
+   "name": "Electric Boulevard",
+   "description": "An electronics shop selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Game Horde": {
+   "name": "Game Horde",
+   "description": "An electronics shop selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "ACPC": {
+   "name": "ACPC",
+   "description": "An electronics shop in Ocean Beach, signed Dirt Cheap Computer Repairs. It sells the same headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Electronick": {
+   "name": "Electronick",
+   "description": "An electronics shop selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Simply Sound": {
+   "name": "Simply Sound",
+   "description": "An electronics shop in Downtown, inside the Vice Civic Center, selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Tech Point": {
+   "name": "Tech Point",
+   "description": "An electronics shop. Its menus sell the same headphones, earbuds and phone cases. The map card names the branch Tech Point - Tequesta.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Aural Expert": {
+   "name": "Aural Expert",
+   "description": "An electronics shop selling headphones, earbuds and phone cases. Its sign also lists sound systems, car audio, home cinema, vinyl and turntables, and it sits next to Shoe Box Outlet.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Super Friki Inc.": {
+   "name": "Super Friki Inc.",
+   "description": "An electronics shop selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Cell Phone Zone": {
+   "name": "Cell Phone Zone",
+   "description": "An electronics shop in Crosstown. One visit shows its Headphones menu and an Earbuds rack.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Zekes Gadgets": {
+   "name": "Zekes Gadgets",
+   "description": "An electronics shop selling headphones, earbuds and phone cases.",
+   "url": "https://meowdb.com/gta6/electronics#electronics-shops"
+  },
+  "Clef Headphones": {
+   "name": "Clef Headphones",
+   "description": "The only headphones in the shops. Black and White cost $199; Yellow, Red, Green and Purple cost $220. Buy a pair and the menu shows Purchased and Owned, and the button changes to Wear.",
+   "url": "https://meowdb.com/gta6/electronics#headphones"
+  },
+  "Clef Earbuds": {
+   "name": "Clef Earbuds",
+   "description": "The same six colors as the headphones: Black and White cost $119; Yellow, Red, Green and Purple cost $139.",
+   "url": "https://meowdb.com/gta6/electronics#earbuds"
+  },
+  "Jason's phone cases": {
+   "name": "Jason's phone cases",
+   "description": "22 cases in four tabs. Plain Color ($30): Dark Olive, Black, Deep Blue, Light Aqua, Pewter, Orange, Red and White. Camo ($45): Camo Splinter, Urban Camo, Battle Storm and Blue Classic Camo. Patterned ($60): The OG, Welcome to Leonida, Dragon Skin, Keep Clear and Crystal Clear. Branded: Gill Joy and Narcos $75, Brewski and Marauder $90, Manatees $120. A case you own shows Owned and Equip; once on, it shows Applied. On PS5, Square buys and Cross buys and puts it on.",
+   "url": "https://meowdb.com/gta6/electronics#phone-cases"
+  },
+  "Lucia's phone cases": {
+   "name": "Lucia's phone cases",
+   "description": "Lucia gets her own 22, at the same tab prices. Plain Color ($30): Magenta, Black, Cool Blue, Light Sage, Orange, Neon Red, White and Rich Yellow. Camo ($45): Tropical Camo, Classic Urban Camo, Two-Tone Urban Camo and Pink Classic Camo. Patterned ($60): Botanical Garden, Retro Groovy, Lucky Charms, Spot On and Juicy. Branded: KOD and Vice Beach $75, Vava Voom and Eris $90, Sessanta Nove $120.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Ringtones": {
+   "name": "Ringtones",
+   "description": "Jason's phone settings offer ten:Silent, Wind Chimes, Dreamy, Beeps, Retro, Beam Me Up, Bugging, Echo, Samba Nights and Digital Raindrops.",
+   "url": "https://meowdb.com/gta6/phone"
+  },
+  "Dirt Merchants": {
+   "name": "Dirt Merchants",
+   "description": "A mod shop specializing in dirt bikes, with custom bike parts and all-terrain cosmetics.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Buck's Jewelry & Pawn": {
+   "name": "Buck's Jewelry & Pawn",
+   "description": "A pawn shop buying collectibles such as doubloons and meteorites.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Hamlet Pawn": {
+   "name": "Hamlet Pawn",
+   "description": "A pawn shop near Boone Speedway that buys collectibles such as doubloons and meteorites.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Avery Pawn": {
+   "name": "Avery Pawn",
+   "description": "A pawn shop in Port Gellhorn that buys collectibles such as doubloons and meteorites.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Rodgers Ranch & Shooting Range": {
+   "name": "Rodgers Ranch & Shooting Range",
+   "description": "Themed shooting courses, plus a shop selling guns, mods and equipment. Buy a $5 waiver from the shop to use the facilities.",
+   "url": "https://meowdb.com/gta6/weapons/nightmare-kz-59"
+  },
+  "Starlet Motel": {
+   "name": "Starlet Motel",
+   "description": "A room at a roadside motel with basic amenities and low rates. Staying there costs money; the card does not give a room price.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Mount Hailes Golf Challenge": {
+   "name": "Mount Hailes Golf Challenge",
+   "description": "A big golf course at a country club in Leonard County. Play the holes in any order or use the driving range.",
+   "url": "https://meowdb.com/gta6/activities"
+  },
+  "Frontier Adventure Golf": {
+   "name": "Frontier Adventure Golf",
+   "description": "A Wild West mini golf course in Leonard County, with 9-hole and 18-hole games.",
+   "url": "https://meowdb.com/gta6/activities"
+  },
+  "Jason's House": {
+   "name": "Jason's House",
+   "description": "A small house Brian lends Jason in return for helping with his business. It has a stash for cash, and its card lists repairs: fix the steps, the leaky roof, the railing and a wall, and paint a wall.",
+   "url": "https://meowdb.com/gta6/tips"
+  },
+  "Barrage Gun Supply": {
+   "name": "Barrage Gun Supply",
+   "description": "The only shop with the Mossy Mediator ($1,890).",
+   "url": "https://meowdb.com/gta6/weapons/mossy-mediator"
+  },
+  "Biff's Gun Supply": {
+   "name": "Biff's Gun Supply",
+   "description": "The only shop with the Jack Sheepe H&L .38 ($2,260).",
+   "url": "https://meowdb.com/gta6/weapons/jack-sheepe-h-and-l-38"
+  },
+  "Big Shots": {
+   "name": "Big Shots",
+   "description": "An Ammu-Nation distributor that stocks guns, mods, ammo and equipment. The only shop with The Silver 1922 ($2,210) and the Sand Storm ES9 ($1,470).",
+   "url": "https://meowdb.com/gta6/unique-weapons"
+  },
+  "Black Eagle": {
+   "name": "Black Eagle",
+   "description": "An Ammu-Nation distributor that stocks guns, mods, ammo and equipment. The only shop with the Nite Raptor K17 ($2,050) and the Nitepower AZ1200 ($4,830).",
+   "url": "https://meowdb.com/gta6/unique-weapons"
+  },
+  "Griffin Shooting Range": {
+   "name": "Griffin Shooting Range",
+   "description": "The only shop with the Pocketblast DSG ($2,840).",
+   "url": "https://meowdb.com/gta6/weapons/pocketblast-dsg"
+  },
+  "Iron & Oak": {
+   "name": "Iron & Oak",
+   "description": "The only shop with the Iron & Oak WCR1 ($1,260) and the Dazzler DW-9 ($3,680).",
+   "url": "https://meowdb.com/gta6/unique-weapons"
+  },
+  "Jackson Firearms": {
+   "name": "Jackson Firearms",
+   "description": "The only shop with the Spangled Vatra ($2,520).",
+   "url": "https://meowdb.com/gta6/weapons/spangled-vatra"
+  },
+  "Martez Empeños": {
+   "name": "Martez Empeños",
+   "description": "The only shop with the Little Cuba Hind ($3,570).",
+   "url": "https://meowdb.com/gta6/weapons/little-cuba-hind"
+  },
+  "Phil's Ammu-Nation": {
+   "name": "Phil's Ammu-Nation",
+   "description": "The only shop with the Honky Tonk Mustang .357 ($3,780) and the Star Spangled 556 ($3,050).",
+   "url": "https://meowdb.com/gta6/unique-weapons"
+  },
+  "Richardson Hunting Supplies": {
+   "name": "Richardson Hunting Supplies",
+   "description": "The only shop with the Shack Attack W-14 ($2,940).",
+   "url": "https://meowdb.com/gta6/weapons/shack-attack-w-14"
+  },
+  "Tactical Outlet Guns": {
+   "name": "Tactical Outlet Guns",
+   "description": "The only shop with the Watcher Pro Moreland 850 ($1,470).",
+   "url": "https://meowdb.com/gta6/weapons/watcher-pro-moreland-850"
+  },
+  "Tequesta Guns & Ammo": {
+   "name": "Tequesta Guns & Ammo",
+   "description": "The only shop with the Moneymaker W-10 ($1,730).",
+   "url": "https://meowdb.com/gta6/weapons/moneymaker-w-10"
+  },
+  "Vice City Firearms": {
+   "name": "Vice City Firearms",
+   "description": "The only shop with the Neon Sunset Type 9 ($2,310).",
+   "url": "https://meowdb.com/gta6/weapons/neon-sunset-type-9"
+  },
+  "Woodhatch": {
+   "name": "Woodhatch",
+   "description": "The only shop with the Woodhatch Longshot ($2,990).",
+   "url": "https://meowdb.com/gta6/weapons/woodhatch-longshot"
+  },
+  "Zenon's Pawn Shop": {
+   "name": "Zenon's Pawn Shop",
+   "description": "An Ammu-Nation distributor that stocks guns, mods, ammo and equipment. Its map card reads Inventory: Standard. The only shop with the Backdoor Hobo ($2,780).",
+   "url": "https://meowdb.com/gta6/weapons/backdoor-hobo"
+  },
+  "Grand Majestic Gym": {
+   "name": "Grand Majestic Gym",
+   "description": "Tequesta, inside the Grand Majestic. A hotel gym with strength and cardio equipment. Membership is $250, the lowest price on the list.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Vice Seven Condominiums Gym": {
+   "name": "Vice Seven Condominiums Gym",
+   "description": "Tequesta. A condo gym with strength and cardio equipment. Membership is $450.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Dynamix Fitness": {
+   "name": "Dynamix Fitness",
+   "description": "Bayside. Strength and cardio equipment. Membership is $600. One save paid it in cash.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Venus Fitness": {
+   "name": "Venus Fitness",
+   "description": "Ocean Beach. A gym made for women, with strength and cardio equipment. Membership is $600.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Zenith": {
+   "name": "Zenith",
+   "description": "Downtown. A trendy gym with strength and cardio equipment. Membership is $750.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Y Hotel Fitness Club": {
+   "name": "Y Hotel Fitness Club",
+   "description": "Washington Beach, at the Y Hotel. A multi-level luxury club with a spa, a smoothie bar and strength and cardio equipment. Membership is $1,200.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Ajax Gym / Lawton Theater": {
+   "name": "Ajax Gym / Lawton Theater",
+   "description": "Oldby Island, Washington Beach. A multi-level fitness center with a pool and a smoothie bar. Membership is $1,800, the highest on the list. One save got an Ajax Sports T-Shirt with it.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Muscle Sands": {
+   "name": "Muscle Sands",
+   "description": "Ocean Beach. An outdoor gym, famous among bodybuilders. Its card shows no price.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Aichi Condominiums Outdoor Gym": {
+   "name": "Aichi Condominiums Outdoor Gym",
+   "description": "Washington Beach. An outdoor gym at the Aichi Condominiums building.",
+   "url": "https://meowdb.com/gta6/how-to#stats-and-the-gym"
+  },
+  "Little Haiti": {
+   "name": "Little Haiti",
+   "description": "La Perle, a part of Vice City, is Little Haiti.",
+   "url": "https://meowdb.com/gta6/map/la-perle"
+  },
+  "Homestead": {
+   "name": "Homestead",
+   "description": "Hamlet is mostly Homestead, Florida.",
+   "url": "https://meowdb.com/gta6/map/hamlet"
+  },
+  "The zoo": {
+   "name": "The zoo",
+   "description": "Wildland Zoo is on Waxman Island, west of Starfish Island. The Top Fun Drones: Downtown card groups it with the Future Leonida Art Museum and Shoreline Market.",
+   "url": "https://meowdb.com/gta6/map"
+  },
+  "Vespucci Island": {
+   "name": "Vespucci Island",
+   "description": "An island on Rockstar's map, east of Vice City. A green '97 Penumbra FF sits locked in a house garage there.",
+   "url": "https://meowdb.com/gta6/vehicles/maibatsu-penumbra-ff"
+  },
+  "Leonida Penitentiary": {
+   "name": "Leonida Penitentiary",
+   "description": "Where Lucia served her time.",
+   "url": "https://meowdb.com/gta6/characters/lucia-caminos"
+  },
+  "VC Port": {
+   "name": "VC Port",
+   "description": "The cruise ship capital of the world.",
+   "url": "https://meowdb.com/gta6/map/vice-city"
+  },
+  "Tisha-Wocka flea market": {
+   "name": "Tisha-Wocka flea market",
+   "description": "Bootleg brands in Vice City.",
+   "url": "https://meowdb.com/gta6/map/vice-city"
+  },
+  "Shops and bars": {
+   "name": "Shops and bars",
+   "description": "One review counts 72 convenience stores and 121 bars. Another says there are over 600 stores in all.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Check before you go": {
+   "name": "Check before you go",
+   "description": "Shop cards can say Currently closed. Dale's Shopwell shows that status at 5:48 pm.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Ammu-Nation": {
+   "name": "Ammu-Nation",
+   "description": "One review counts 24 Ammu-Nation gun stores.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Mile Zero Air Station": {
+   "name": "Mile Zero Air Station",
+   "description": "A military air base in the Leonida Keys, with fighter jets on the flight line. Driving through the gate gets a crime reported.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "The Inked Mermaid": {
+   "name": "The Inked Mermaid",
+   "description": "A tattoo parlor known for clean, classic designs. It also does facial jewelry.",
+   "url": "https://meowdb.com/gta6/tattoos"
+  },
+  "Banks": {
+   "name": "Banks",
+   "description": "One review counts 8 big banks and 14 smaller ones. Robberies covers the bank jobs and vaults.",
+   "url": "https://meowdb.com/gta6/robberies#bank-jobs-and-vaults"
+  },
+  "Gyms and nightclubs": {
+   "name": "Gyms and nightclubs",
+   "description": "One review counts 9 gyms and 5 nightclubs.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Getting around": {
+   "name": "Getting around",
+   "description": "One review counts 287 bus stops and 25 train stations. The pause map's own Train Stations list counts 23.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "For your car": {
+   "name": "For your car",
+   "description": "One review counts 57 gas stations, 120 electric car chargers, 19 Pay 'n' Sprays, 14 mod shops and 14 garages.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Map size": {
+   "name": "Map size",
+   "description": "A waypoint set straight north from the starting area to the top of the map read 9.66 miles.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Hamlet welcome sign": {
+   "name": "Hamlet welcome sign",
+   "description": "The roadside sign reads Hamlet City and Welcome to Hamlet.",
+   "url": "https://meowdb.com/gta6/map/hamlet"
+  },
+  "La Perle welcome mural": {
+   "name": "La Perle welcome mural",
+   "description": "Welcome to La Perle is painted across the wall.",
+   "url": "https://meowdb.com/gta6/map/la-perle"
+  },
+  "Baptiste Food Depot": {
+   "name": "Baptiste Food Depot",
+   "description": "The red corner shopfront is signed Baptiste Food Depot.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Pearl House Hair Salon": {
+   "name": "Pearl House Hair Salon",
+   "description": "Its Port Gellhorn map card lists Unisex style and describes no-frills choppy cuts.",
+   "url": "https://meowdb.com/gta6/map/port-gellhorn"
+  },
+  "Using Rodgers Ranch & Shooting Range": {
+   "name": "Using Rodgers Ranch & Shooting Range",
+   "description": "Buy a waiver from the clerk to use the facilities.",
+   "url": "https://meowdb.com/gta6/activities"
+  },
+  "Ocean View Hotel frontage": {
+   "name": "Ocean View Hotel frontage",
+   "description": "The current hotel entrance carries the Ocean View Hotel sign.",
+   "url": "https://meowdb.com/gta6/map/ocean-beach"
+  },
+  "Schlott Construction site": {
+   "name": "Schlott Construction site",
+   "description": "A building site with a working Schlott Construction hoist. Its floor list runs up to Level 14.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Vice City Parking Department": {
+   "name": "Vice City Parking Department",
+   "description": "A public garage signed Vice City Parking Department, open to walk in. A Vice City police helicopter sits on a helipad on the top deck.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Gellhorn Funfair": {
+   "name": "Gellhorn Funfair",
+   "description": "An abandoned funfair with a big wheel. Memorial notes are pinned up there, and one says a person's last day was spent on top of the big wheel at the Gellhorn Funfair.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "A helicopter in the swamp": {
+   "name": "A helicopter in the swamp",
+   "description": "A small black helicopter on floats sits by a shack in the swamp northwest of Jason's first house, and you can fly it.",
+   "url": "https://meowdb.com/gta6/places"
+  },
+  "Airliners at VCIA": {
+   "name": "Airliners at VCIA",
+   "description": "Airliners at the gates can be walked into: a galley, a staircase to the upper deck, rows of seats and the cockpit door.",
+   "url": "https://meowdb.com/gta6/places"
+  }
+ },
+ "safeCodes": [
+  {
+   "name": "Black Eagle",
+   "owner": "",
+   "code": "031462",
+   "url": ""
+  },
+  {
+   "name": "Black Eagle",
+   "owner": "",
+   "code": "789987",
+   "url": ""
+  },
+  {
+   "name": "Chatfield Storage & Logistics",
+   "owner": "",
+   "code": "5800",
+   "url": ""
+  },
+  {
+   "name": "Cottonmouth Lake trailer",
+   "owner": "",
+   "code": "44017",
+   "url": ""
+  },
+  {
+   "name": "Deserted House, Emerald Springs",
+   "owner": "",
+   "code": "23554",
+   "url": ""
+  },
+  {
+   "name": "Farmfix",
+   "owner": "",
+   "code": "2121",
+   "url": ""
+  },
+  {
+   "name": "Garage west of Ambrosia",
+   "owner": "",
+   "code": "120113",
+   "url": ""
+  },
+  {
+   "name": "Garage west of Moreau",
+   "owner": "",
+   "code": "2727",
+   "url": ""
+  },
+  {
+   "name": "IAA Black Site",
+   "owner": "",
+   "code": "085355",
+   "url": ""
+  },
+  {
+   "name": "Laptop in a container yard",
+   "owner": "",
+   "code": "5800",
+   "url": ""
+  },
+  {
+   "name": "Leonida Carrier Warehouse",
+   "owner": "",
+   "code": "9256",
+   "url": ""
+  },
+  {
+   "name": "Marbelle Hotel",
+   "owner": "",
+   "code": "955214",
+   "url": ""
+  },
+  {
+   "name": "Moreau trailer garage",
+   "owner": "",
+   "code": "6156",
+   "url": ""
+  },
+  {
+   "name": "Pelican Valley research outpost",
+   "owner": "",
+   "code": "0072",
+   "url": "https://meowdb.com/gta6/safe-codes/pelican-valley-outpost"
+  },
+  {
+   "name": "Pelican Valley research outpost",
+   "owner": "",
+   "code": "0212",
+   "url": "https://meowdb.com/gta6/safe-codes/pelican-valley-outpost"
+  },
+  {
+   "name": "Port Gellhorn trailer",
+   "owner": "",
+   "code": "5710",
+   "url": ""
+  },
+  {
+   "name": "Presidential Bunker",
+   "owner": "",
+   "code": "010317",
+   "url": ""
+  },
+  {
+   "name": "Presidential Bunker",
+   "owner": "",
+   "code": "2975",
+   "url": ""
+  },
+  {
+   "name": "Red Apple Orchard garage",
+   "owner": "",
+   "code": "360782",
+   "url": ""
+  },
+  {
+   "name": "Stone Hills firewatch shed",
+   "owner": "",
+   "code": "69185",
+   "url": ""
+  },
+  {
+   "name": "Casa Guardia",
+   "owner": "Guardia Brothers",
+   "code": "1965",
+   "url": ""
+  },
+  {
+   "name": "Saber Shipping Facility",
+   "owner": "Guardia Brothers",
+   "code": "1122",
+   "url": ""
+  },
+  {
+   "name": "Saber Shipping Yard",
+   "owner": "Guardia Brothers",
+   "code": "8046",
+   "url": ""
+  },
+  {
+   "name": "Sunrise RV Park",
+   "owner": "Kingfishers",
+   "code": "6769",
+   "url": ""
+  },
+  {
+   "name": "Brooks Boatworks",
+   "owner": "Kolt & Associates",
+   "code": "6823",
+   "url": "https://meowdb.com/gta6/safe-codes/brooks-boatworks"
+  },
+  {
+   "name": "Kingpin Bowling",
+   "owner": "Kolt & Associates",
+   "code": "0300",
+   "url": "https://meowdb.com/gta6/safe-codes/kingpin-bowling"
+  },
+  {
+   "name": "La Cascara Motel",
+   "owner": "Kolt & Associates",
+   "code": "6969",
+   "url": "https://meowdb.com/gta6/safe-codes/la-cascara-motel"
+  },
+  {
+   "name": "Palmer Fishing Warehouse",
+   "owner": "La Polilla Negra",
+   "code": "1886",
+   "url": "https://meowdb.com/gta6/safe-codes/palmer-fishing-warehouse"
+  },
+  {
+   "name": "Watson Bay Safehouse",
+   "owner": "La Polilla Negra",
+   "code": "1819",
+   "url": ""
+  },
+  {
+   "name": "Nova Auto Junkyard",
+   "owner": "M7",
+   "code": "7777",
+   "url": "https://meowdb.com/gta6/safe-codes/nova-auto-junkyard"
+  },
+  {
+   "name": "Illegal Sneaker Trade",
+   "owner": "San4San",
+   "code": "4124",
+   "url": ""
+  },
+  {
+   "name": "Final Chapter hideout",
+   "owner": "The Final Chapter",
+   "code": "1982",
+   "url": ""
+  }
+ ]
+}
