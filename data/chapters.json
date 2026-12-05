@@ -1,0 +1,309 @@
+{
+  "_meta": {
+    "title": "GTA VI — Definitive Chapter Structure & Mission Lists",
+    "compiled": "2026-12-05",
+    "game_released": true,
+    "release_date": "2026-11-19",
+    "release_day_of_week": "Thursday",
+    "platforms": ["PlayStation 5", "Xbox Series X", "Xbox Series S"],
+    "pc_status": "Not released. No official PC date, store, or spec sheet as of 2026-12-05. Rockstar support page lists only PS5 and Xbox Series X|S. (A March 2027 PC date circulates in press but is NOT officially confirmed — treat as rumor.)",
+    "additional_platforms": ["Xbox Cloud Gaming (Xbox One consoles via Series S settings)", "Remote Play (PlayStation + Xbox)"],
+    "editions": ["Standard Edition", "Ultimate Edition", "Ultimate Edition Upgrade (digital add-on)", "Vintage Vice City Pack (pre-order / digital add-on)"],
+    "chapters_total": 5,
+    "prologue": true,
+    "mandatory_story_missions": 91,
+    "count_note": "91 = the 'mandatory story mission' convention used by PC Gamer, G2A, Red Bull and GameTrek: Ch1 22 (which counts the Prologue as item 1, leaving 21 chapter-1 missions), Ch2 11, Ch3 26, Ch4 25, Ch5 7. Published totals range 91-94 (see sources_disagreements). GTA Wiki states '91 to 94' depending on counting convention.",
+    "regions_total": 6,
+    "region_list": ["Vice City", "Leonida Keys", "Grassrivers", "Port Gellhorn", "Ambrosia", "Mount Kalaga National Park"],
+    "counties": {
+      "count": 5,
+      "list": ["Vice-Dale County", "Kelly County", "Leonard County", "Lummox County", "Mariana County"],
+      "cut_content": "'Ambrosia County' appeared on a road sign in promotional material but DOES NOT appear in the final game — it was cut in development. Do not add it to the app.",
+      "assignments": {
+        "Vice-Dale County": ["Vice City", "Vice Beach", "Hamlet"],
+        "Kelly County": ["Ambrosia", "Port Gellhorn", "Buckskin Swamp", "Emerald Springs"],
+        "Leonard County": ["Belville", "Waning Sands"],
+        "Lummox County": ["Bonanza", "Grayson", "Millport", "Mount Kalaga National Park"],
+        "Mariana County": ["Capri", "Key Lento", "Watson Bay", "Southwind", "Abismo Key", "Leonida Keys", "Grassrivers"]
+      },
+      "note": "The 6 'regions' and the 5 'counties' are two different taxonomies and do not map 1:1. Grassrivers and the Leonida Keys both sit in Mariana County; Port Gellhorn and Ambrosia both sit in Kelly County; Mount Kalaga National Park is in Lummox County."
+    },
+    "region_lock": "NONE. There are no region locks. Free roam opens in Chapter 1 after 'Gone Fishing' and the whole state is drivable immediately; unexplored areas stay hidden under fog of war until driven/flown through. The MAIN STORY never visits Ambrosia or Mount Kalaga National Park — those are free-roam / optional-content regions.",
+    "mission_title_vs_map_label": "Critical for a map-based app: the in-game MISSION TITLE (the text that flashes on screen when you start it) often differs from the MAP LABEL shown on the pause-map Story tab. etalon: 'The label here can differ from the title that flashes at the bottom right for a few seconds when you start the mission.' Example: mission title 'Clonin' Keys, Makin' Gs' has map label 'Steal the Zorrusso for Randy'. Store both."
+  },
+  "chapters": [
+    {
+      "id": "prologue",
+      "index": 0,
+      "title": "Prologue",
+      "title_card": "PROLOGUE",
+      "protagonist": "Lucia Caminos",
+      "region": "Hamlet Correctional (Leonida Keys, Mariana County) with a flashback in Vice City (Money Shift)",
+      "mission_count": 1,
+      "mission_count_note": "1 mission. Listed by GTA Wiki as a separate 'Introduction' block; PC Gamer and G2A fold it in as Chapter 1 item #1.",
+      "missions": ["Prologue"],
+      "opens_with": "Prologue",
+      "ends_with": "Prologue",
+      "safehouse_unlocked": null,
+      "notes": "Lucia meets counselor Stefanie Gates about early release; flashback to the Money Shift stick-up that got her arrested. 'Gone Fishing' starts immediately after."
+    },
+    {
+      "id": "ch1",
+      "index": 1,
+      "title": "Just Like Paradise",
+      "title_card": "CHAPTER I — Just Like Paradise",
+      "protagonist": "Jason Duval (Lucia is released from prison mid-chapter and joins him; free protagonist switching unlocks later)",
+      "region": "Leonida Keys (Key Lento, Grassrivers / Pelican Valley, Hamlet) and the Grassrivers Visitor Center; the chapter ends escaping to Vice City Hospital, Kelly County",
+      "mission_count": 21,
+      "mission_count_note": "21 chapter missions + Prologue = the 22 that PC Gamer/G2A label 'Chapter 1'. GTA Wiki's navbox lists 20 (omits 'Gear Up'); the GTA Wiki article body lists 22 (adds 'Building a Life').",
+      "missions": [
+        "Gone Fishing", "Gear Up", "Just a Scratch", "Lab Fees", "Unwanted Attention", "Pipework",
+        "Hey Arnold!", "Island Dreams", "Feng Shui", "Coming Home", "Buck Me", "Clean Up After Donnie",
+        "Down to Earth", "Clear Skies", "Day Release", "Swamped", "Don Gone", "Recalibration",
+        "Tourist Trap", "Home Sweet Home", "Discharge Time"
+      ],
+      "additional_missions_documented": [
+        { "name": "Building a Life", "position": "after 'Clear Skies', before 'Day Release'", "status": "CONFIRMED mission (gta6heists walkthrough + GameTrek list it as a required Chapter 1 mission), but ABSENT from PC Gamer's and G2A's 22-item Chapter 1 list. Included here as optional-inclusion." }
+      ],
+      "name_variants": {
+        "Just a Scratch": "PC Gamer renders it 'Just A Scratch'.",
+        "Don Gone": "Redacted by PC Gamer as '*redacted*' (posthumous Donnie cleanup mission).",
+        "Tourist Trap": "Map label in some guides: 'Take Up Mattia's Offer'."
+      },
+      "opens_with": "Gone Fishing",
+      "ends_with": "Discharge Time",
+      "safehouse_unlocked": "Jason's Safehouse (Key Lento, Leonida Keys) — unlocked by completing 'Gone Fishing'",
+      "point_of_no_return": "'Tourist Trap' — you lose all cash except BuckMe Family Savings; the Key Lento house is lost after 'Home Sweet Home'.",
+      "trophy": "Just Like Paradise (unlocks on 'Gone Fishing')"
+    },
+    {
+      "id": "ch2",
+      "index": 2,
+      "title": "Paradise Lost",
+      "title_card": "CHAPTER II — Paradise Lost",
+      "protagonist": "Lucia Caminos (Jason recovers from surgery; both playable after 'Coffee Break')",
+      "region": "Port Gellhorn (Kelly County), Kelly County coast; also Grassrivers; ends with the move toward Vice City",
+      "mission_count": 11,
+      "mission_count_note": "11 mandatory. RadioTimes counts 13 by adding the optional Billy missions 'Thrillbillies' and 'Twist Wrist, Smash, Grab'; GamesRadar also counts 13. GameTrek counts 27 total entries (11 required + 16 optional).",
+      "missions": [
+        "What's in the Bag?", "Ambulance Chaser", "Just Moved In", "Girls' Trip", "Moses", "Daily Driver",
+        "Slam Dunk", "Breakfast Run", "Coffee Break", "Afternoon Delight", "Checking Out"
+      ],
+      "name_variants": {
+        "Moses": "Older Fandom body text renders it 'Mose'; wiki navbox / PC Gamer / GameTrek use 'Moses'.",
+        "Girls' Trip": "GameTrek and the Fandom body use 'Girl's Trip' (singular apostrophe); wiki navbox, PC Gamer and G2A use 'Girls' Trip'.",
+        "Checking Out": "Map label in some guides: 'Move To Vice City'."
+      },
+      "opens_with": "What's in the Bag?",
+      "ends_with": "Checking Out",
+      "safehouse_unlocked": "Starlet Motel (Port Gellhorn, Kelly County) — unlocked by completing 'Discharge Time'",
+      "point_of_no_return": "'Checking Out' — the Starlet Motel stops being your home; the move to Vice City begins.",
+      "trophy": "Trust (unlocks on 'Breakfast Run')",
+      "chapter_gate": "'Prepare for Vice City' requires $15,000 banked/deposited in BuckMe before the chapter can end. Garages become purchasable after 'Daily Driver'."
+    },
+    {
+      "id": "ch3",
+      "index": 3,
+      "title": "Tits Ass Drug Money",
+      "title_card": "CHAPTER III — Tits Ass Drug Money",
+      "protagonist": "Jason Duval and Lucia Caminos (both playable, full switching)",
+      "region": "Vice City (Bayside, Downtown, La Perle, Tequesta, Capri/Beacon Lane Market, Stockyard, Oakwood/Bliss) plus Hamlet (Mariana County — 'Mami Knows Best', 'South Leonida Real Estate') and Grassrivers (Kitty Litter Labs)",
+      "mission_count": 26,
+      "mission_count_note": "26 mandatory (PC Gamer, G2A, PushSquare, GameTrek). GamesRadar counts 27 by adding the optional 'Kitty Litter Labs' content. GameTrek counts 38 total entries (26 required + 12 optional).",
+      "missions": [
+        "Welcome to Vice City", "Dealer's Choice", "Meet the Heders", "Dubious Provenance", "Mami Knows Best",
+        "South Leonida Real Estate", "Tyrone", "Here, Kitty Kitty", "Car Service", "Top Billing", "Boobie Time",
+        "First Impressions", "Caught Slipping", "Crosstown Traffic", "Credit Check", "Clonin' Keys, Makin' Gs",
+        "Sinfrontera National Bank", "Security Expert", "Ride or Die", "Company Property", "The Missing Link",
+        "Safe Word", "Cooties", "Bricked Up", "Hidden Charges", "The Cartel Heist"
+      ],
+      "name_variants": {
+        "Clonin' Keys, Makin' Gs": "The in-game mission title (GTA Wiki article title, etalon heading). PC Gamer calls it 'Steal the Zorruso for Randy' and G2A 'Steal the Zorrusso for Randy' — those are the MAP LABELS, not the title. Also seen as 'Clonin' Keys, Makin' GS' (Fandom body, GameTrek).",
+        "Car Service": "PC Gamer renders it 'Car Services' (plural).",
+        "Ride or Die": "GameTrek renders it 'Ride Or Die'.",
+        "Meet the Heders": "Map label in some guides: 'Meet Brian & Lori'.",
+        "Tyrone": "Map label in some guides: 'Speak with Tyrone'.",
+        "Top Billing": "Map label in some guides: 'Watch the Real Dimez'."
+      },
+      "opens_with": "Welcome to Vice City",
+      "ends_with": "The Cartel Heist",
+      "safehouse_unlocked": "Bayside Safehouse, Apartment 201 (Bayside, Vice City) — unlocked by completing 'Welcome to Vice City'",
+      "point_of_no_return": "'The Cartel Heist' — the Bayside apartment stops being your home.",
+      "trophy": "Vice City, Baby! (unlocks on 'Welcome to Vice City'); Break the Bank ('The Cartel Heist')",
+      "chapter_gate": "'Race Against Yago' is time-sensitive / missable in Chapter 3."
+    },
+    {
+      "id": "ch4",
+      "index": 4,
+      "title": "Vice City, Baby",
+      "title_card": "CHAPTER IV — Vice City, Baby",
+      "protagonist": "Jason Duval and Lucia Caminos (both playable; many missions are character-exclusive)",
+      "region": "Vice City (Ocean Beach, Vice Beach / Washington Beach, Y Hotel, Tequesta Retreat, Downtown, Ajax Gym, Aqua Stadium, Big House Storage, Belville, Stockyard, Southside)",
+      "mission_count": 25,
+      "mission_count_note": "25 mandatory (PC Gamer, G2A, GamesRadar, PushSquare, GameTrek). NOTE: two published 25-item lists differ — PC Gamer/G2A count 'Power Play' and 'Team Building'; the current GTA Wiki navbox and GameTrek count 'Pool Day' and 'Blood Sweat and Gear' instead. GameTrek counts 38 total entries (25 required + 13 optional).",
+      "missions": [
+        "Ocean Beach", "Another Life", "Company Cars", "Lawyer Up", "Party Hard", "Heavy Lifting",
+        "Photo/Shoot", "Making Gainz", "Watch It", "Cash Injections", "Amateur Hour", "Dirty Work",
+        "Too Much Baggage", "Adventures in Babysitting", "Fresh Evidence", "Power Play", "Child's Play",
+        "Headliners", "Close Surveillance", "Delivery Method", "Team Building", "Fully Catered",
+        "VCIA Takedown", "Sunset", "Starting From Zero"
+      ],
+      "alternative_missions_documented": [
+        { "name": "Pool Day", "position": "immediately before 'Starting From Zero'", "status": "In the current GTA Wiki navbox (Jason/Lucia Part 1) and GameTrek; absent from PC Gamer/G2A." },
+        { "name": "Blood Sweat and Gear", "position": "with 'Cash Injections' (Nate Bozer)", "status": "In the current GTA Wiki navbox and GameTrek; absent from PC Gamer/G2A." }
+      ],
+      "name_variants": {
+        "Starting From Zero": "Redacted by PC Gamer as '*redacted*'; named by G2A, GameTrek, GTA Wiki and gta6heists.",
+        "Sunset": "Map label in some guides: 'Stop by the Front Desk'."
+      },
+      "opens_with": "Ocean Beach",
+      "ends_with": "Starting From Zero",
+      "safehouse_unlocked": "Y Hotel, Suite 701 (Vice Beach, Vice-Dale County) — unlocked by completing 'Ocean Beach'",
+      "point_of_no_return": "'Sunset' — the Y Hotel suite stops being your home. Abe's office signing ('Lawyer Up' / 'Meet with Abe') is also a no-going-back point.",
+      "trophy": "Family Matters ('Child's Play'); DWNFALL ('Headliners'); Hi-Jacked ('VCIA Takedown')",
+      "chapter_gate": "'This is a Free Call From…' is time-sensitive / missable in Chapter 4."
+    },
+    {
+      "id": "ch5",
+      "index": 5,
+      "title": "Top of the World, Ma",
+      "title_card": "CHAPTER V — Top of the World, Ma",
+      "protagonist": "Jason Duval and Lucia Caminos",
+      "region": "Vice City (Tequesta Retreat, Pegassi Residences penthouse, Big House Storage), the National Coast Guard base (Vice-Dale County), and the finale at the Fleming Key bridge in the Leonida Keys",
+      "mission_count": 7,
+      "mission_count_note": "7 mandatory (PC Gamer, G2A, GamesRadar, GameTrek). GameTrek counts 10 total entries (7 required + 3 optional: 'Honest Abe', 'Unfinished Business', 'Pay Abe's Fee').",
+      "missions": [
+        "Bird in the Hand", "Taking Liberties", "VC Baby", "Doggie Bag", "Operation Savage Glory",
+        "Protective Custody", "The End of the Road"
+      ],
+      "name_variants": {
+        "The End of the Road": "Redacted by PC Gamer as '*redacted*' (the finale); named by G2A, GameTrek, GTA Wiki and gta6heists.",
+        "Operation Savage Glory": "The Coast Guard heist; it also unlocks the final safehouse.",
+        "Chapter V opening": "gta6heists also lists a 'Top of the World, Ma' entry (the CHAPTER V card + wake-up cutscene over the penthouse bedroom) with a bronze trophy of the same name, sitting between 'Starting From Zero' and 'Bird in the Hand'."
+      },
+      "opens_with": "Bird in the Hand",
+      "ends_with": "The End of the Road",
+      "safehouse_unlocked": "Pegassi Residences East Tower Penthouse (Tequesta Retreat, Vice City) — unlocked by completing 'Operation Savage Glory'",
+      "point_of_no_return": "'Meet with Abe' — signing with Abe cannot be undone; the story ends at the Fleming Key bridge.",
+      "trophy": "Top of the World, Ma ('Starting From Zero'); Snow Storm ('Operation Savage Glory'); You Gotta Know When to Get Off ('The End of the Road')"
+    }
+  ],
+  "safehouses": {
+    "count": 5,
+    "note": "There are exactly 5 story safehouses, one per chapter. None can be bought — they unlock through story progression. The first four are LOST later in the story (this is the strongest chapter-gating data in the game).",
+    "list": [
+      { "chapter": 1, "name": "Jason's Safehouse", "location": "Key Lento, Leonida Keys, Mariana County", "unlocked_by": "Completing 'Gone Fishing'", "lost_after": "'Home Sweet Home' (the house burns down)", "owner": "Brian Heder lets Jason live there rent-free in exchange for work", "features": "Bed, wardrobe, cash stash, free gym, fridge, basketball hoop" },
+      { "chapter": 2, "name": "Starlet Motel", "location": "Port Gellhorn, Kelly County", "unlocked_by": "Completing 'Discharge Time'", "lost_after": "'Checking Out'", "features": "Bed, parking spot outside the door; Lucia pays Linda $900 rent to get her necklace back" },
+      { "chapter": 3, "name": "Bayside Safehouse (Apartment 201)", "location": "Bayside, Vice City, Vice-Dale County", "unlocked_by": "Completing 'Welcome to Vice City'", "lost_after": "'The Cartel Heist'", "owner": "Boobie Ike", "features": "Covered side-lot parking spot" },
+      { "chapter": 4, "name": "Y Hotel, Suite 701", "location": "Vice Beach / Washington Beach, Vice-Dale County", "unlocked_by": "Completing 'Ocean Beach'", "lost_after": "'Sunset'", "features": "7th floor, two bedrooms, bathroom, wardrobe, balcony, valet parking; NO garage (Thompson Court and Atlantic Court garages are nearby)" },
+      { "chapter": 5, "name": "Pegassi Residences East Tower Penthouse", "location": "Tequesta Retreat, Vice City, Vice-Dale County", "unlocked_by": "Completing 'Operation Savage Glory' (GTA Wiki, GTAPoint) — but Red Bull says you WAKE UP there at the start of Chapter 5, i.e. after 'Starting From Zero', and only get it formally as your safehouse after 'Operation Savage Glory'. Both are consistent with the penthouse being yours for the whole of Chapter 5.", "lost_after": "Not stated — final safehouse", "owner": "Giorgio Gallo", "features": "3-car Sky Garage (12 high-end vehicles pre-loaded), weapon locker, rooftop helipad, workshop, elevator; heat cleared after the heist" }
+    ],
+    "safehouse_location_dispute": "The Y Hotel suite: GTA Wiki says Washington Beach, iGeeksBlog says Ocean Beach, GTAPoint maps it to Ocean Beach. The Pegassi Residences: GTABase's map tags it 'Gloriana Key' while GTA Wiki, Sportskeeda and GTAPoint place it in Tequesta Retreat, Vice City."
+  },
+  "properties": {
+    "businesses_purchasable": "NONE. GTA VI has no purchasable businesses at launch. The only purchasable properties are GARAGES for vehicle storage.",
+    "garages_purchasable": { "count": 8, "unlock": "The 'Vice City Real Estate' phone app appears after the Chapter 2 mission 'Daily Driver'", "price_range": "$4,000 - $40,000 (PowerPyx/GTAPoint list prices) or $5,000 - $50,000 (Red Bull lists prices before the 20% app discount)", "trophy": "Buying all eight real-estate garages unlocks 'Little Boxes'.", "total_cost": "$160,000" },
+    "garages_total": { "count": "20-22 depending on source", "breakdown": "8 purchasable + 4 story rewards + 8 from collectibles/quests/editions/GTA+ (PowerPyx says 20 total; Red Bull says 22 'discovered so far'; GTABase's map lists 21)", "note": "Several guides are still filling in unlock conditions and prices for the newest finds. The count is actively growing." },
+    "garages_free_from_story": [
+      { "name": "Port Gellhorn Station Garage", "location": "Port Gellhorn", "unlock": "Chapter 2 — 'Daily Driver' (Moses hands it over)", "slots": 1 },
+      { "name": "Thompson Court Garage", "location": "Ocean Beach, Vice City", "unlock": "Chapter 4 — 'Company Cars'", "slots": 2 },
+      { "name": "NE 15th Street Garage", "location": "Stockyard, Vice City", "unlock": "Chapter 5 — 'Operation Savage Glory'", "slots": 2 },
+      { "name": "Pegassi Residences Garage", "location": "Tequesta Retreat, Vice City", "unlock": "Chapter 5 — 'Operation Savage Glory'", "slots": 3, "note": "Comes pre-loaded with 12 high-end cars/motorbikes registered in your name" }
+    ],
+    "garages_quest_and_collectible_rewards": [
+      { "name": "McClane Garage", "location": "Hamlet, Vice-Dale County (Brian's Lockup)", "unlock": "Chapter 1 — the garage where you park a car for Brian during 'Unwanted Attention'; interact with the garage door to unlock it. Can also be opened later in Chapter 2. Contains Brian's 1922 Pistol.", "status": "Price/slots unknown" },
+      { "name": "Del Rio Boulevard Garage", "location": "La Perle, Vice City", "unlock": "Chapter 3 — find code 92665 on Vanessa's laptop in the Bayside Apartment (previous tenant), then open the garage. Contains Vanessa's Growler.", "slots": 1 },
+      { "name": "Domestic Timbers", "location": "Vice City", "unlock": "Randy Kozlov's questline ('Randy's Wish List' → 'Steal the Declasse Mamba GT' → 'Steal the Truffade Thrax' → 'Delivery Day'/Meet Randy, which awards the 'Supply & Demand' trophy). Comes with the Tempesta.", "slots": 1 },
+      { "name": "Southside Storage", "location": "Southside, Vice City", "unlock": "Find all five 1010 Murals. Contains the unique 1010 Cheetah.", "slots": 1 },
+      { "name": "Diablo Roofing", "location": "Vice City", "unlock": "Scan all Ahol Street Art ('Geographies of Trash') collectibles", "slots": 1, "status": "Price/unlock details incomplete in some guides" },
+      { "name": "Scuttlebutt Drive Garage", "location": "Key Lento, Leonida Keys", "unlock": "Unlock conditions not yet fully documented", "status": "Price/slots unknown" }
+    ],
+    "garages_bonus_editions": [
+      { "name": "Paradise Garage", "location": "Watson Bay, Grassrivers", "unlock": "Ultimate Edition only — marked on the map shortly after the Chapter 2 mission 'Thrillbillies'; Wyman then sends you to collect the '67 Vapid Dominator Buggy", "slots": 1 },
+      { "name": "Shore Court Garage", "location": "Ocean Beach, Vice Beach", "unlock": "Vintage Vice City Pack (pre-order / digital add-on) only — becomes available in Chapter 3 via an Exploration task, comes with a '55 Vapid Stanier", "slots": 1 },
+      { "name": "Caledonia Boulevard Garage (Crosstown Garage)", "location": "Crosstown, Vice City", "unlock": "GTA+ membership subscription — active only while subscribed", "slots": 1 }
+    ],
+    "purchasable_garages_named": [
+      { "name": "Mitchell Auto Center", "location": "Historic Route 628, Kelly County (Port Gellhorn area)", "price": "$4,000", "capacity": 1, "note": "Cheapest in the game" },
+      { "name": "Persistence Road Garage", "location": "Belville, Leonard County", "price": "$7,600", "capacity": 1 },
+      { "name": "7th Avenue Garage", "location": "Salton, Vice City (east of VCIA)", "price": "$12,000", "capacity": 1 },
+      { "name": "Store n' Bolt", "location": "Northern Ambrosia", "price": "$16,800", "capacity": 1 },
+      { "name": "Wyatt Motors", "location": "Route 35, Allied Crystal, central Ambrosia (Pay 'n' Spray adjacent)", "price": "$21,600", "capacity": 1 },
+      { "name": "Vela Rota Drive Garage", "location": "Capri, Mariana County", "price": "$24,000", "capacity": 1, "note": "Most isolated garage on the map" },
+      { "name": "Bonita Court Garage", "location": "Bay Harbor, Washington Island, north of Washington Beach", "price": "$34,000", "capacity": 1 },
+      { "name": "Atlantic Court Garage", "location": "Ocean Beach, across from the Y Hotel", "price": "$40,000", "capacity": 1, "note": "Most expensive garage in the game" }
+    ],
+    "marinas": "Two marinas were revealed pre-release (Key Lento Marina Club, Washington Beach Marina) but no launch guide lists either as a property you can own.",
+    "other_property_notes": "Total property entries on GTAPoint: 21 (15 garages, 4 safehouses, 2 marinas). GTABase's map counts 21 garages and 5 safehouses — a minor count difference (GTABase counts more garages than are documented as purchasable/free)."
+  },
+  "unavailable_or_chapter_gated": {
+    "region_locks": "None. Whole map drivable from Chapter 1 onward; only fog of war hides unexplored land.",
+    "interiors_lost_after_chapter": [
+      "Jason's Safehouse (Key Lento) — unavailable after 'Home Sweet Home' (Ch1)",
+      "Starlet Motel (Port Gellhorn) — unavailable after 'Checking Out' (Ch2)",
+      "Bayside Safehouse — unavailable after 'The Cartel Heist' (Ch3)",
+      "Y Hotel Suite 701 — unavailable after 'Sunset' (Ch4)",
+      "Pegassi Residences penthouse — final safehouse, not stated to be lost (Ch5)"
+    ],
+    "chapter_gated_content": [
+      { "item": "Meditation at Jason's house", "gate": "Chapter 1 only — available before 'Tourist Trap'; needed for the 'Positive Mental Attitude' trophy (15 of 18 meditations count)" },
+      { "item": "Kenton Rees treasure dives", "gate": "Open after 'Island Dreams'; some close when 'Tourist Trap' starts" },
+      { "item": "Get Shirley's Rum / Steal the Scooter", "gate": "Missable — both disappear when 'Tourist Trap' starts; not required for trophies or 100%" },
+      { "item": "Find the Lost Drugs (Donnie)", "gate": "After 'Down to Earth' (Chapter 1)" },
+      { "item": "Prepare For Vice City", "gate": "Requires $15,000 in BuckMe before Chapter 2 can end" },
+      { "item": "All 8 purchasable garages", "gate": "Vice City Real Estate app appears after 'Daily Driver' (Chapter 2)" },
+      { "item": "Race Against Yago", "gate": "Chapter 3, time-sensitive / missable" },
+      { "item": "Kitty Litter Labs (20 sites)", "gate": "Open after 'Here, Kitty Kitty'; remaining labs stay accessible after the story" },
+      { "item": "This is a Free Call From…", "gate": "Chapter 4, time-sensitive / missable" },
+      { "item": "Pegassi Residences + NE 15th Street garages + penthouse", "gate": "Chapter 5 — after 'Operation Savage Glory'" },
+      { "item": "Billy's questline ('Thrillbillies', 'Twist Wrist, Smash, Grab')", "gate": "Optional; remains available after the story" },
+      { "item": "Mount Kalaga hunting", "gate": "Requires Chapter 2 'Coffee Break' and playing as Jason solo" },
+      { "item": "Pilot Pete's flight strands, Kyle McKittrick quests, Eddie Acosta's party, Randy's Wish List", "gate": "Open progressively in Chapters 3-4" },
+      { "item": "Character switching (Jason <-> Lucia)", "gate": "Unlocks after the Chapter 2 mission 'Coffee Break'" },
+      { "item": "Ammu-Nation, mod shops, and free-roam businesses", "gate": "Open from free roam in Chapter 1" }
+    ],
+    "no_replay": "GTA VI has no mission replay and no chapter select. 15 manual save slots; no gold medals on story missions. After finishing Chapter 5 you return to just before Abe's office to try alternate endings.",
+    "map_icon_legend": "Main mission = pink icon with dark lettering. Optional mission = dark icon with pink lettering. Smaller side activity = purple icon. Hourglass on an optional mission = time-sensitive/missable."
+  },
+  "sources": {
+    "primary": [
+      { "name": "Rockstar Games — GTA VI official site", "url": "https://www.rockstargames.com/VI", "used_for": "'Now Available' / release confirmation; 'Vice City, USA.' official synopsis; PS5 + Xbox Series X|S platforms; Ultimate Edition + Vintage Vice City Pack" },
+      { "name": "Rockstar Games Newswire — 'Grand Theft Auto VI Now Available'", "url": "https://www.rockstargames.com/newswire/article/39akk424a9oo53", "date": "2026-11-19", "used_for": "Official release date" },
+      { "name": "Rockstar Games Customer Support — GTA VI Platforms, Editions, and Versions", "url": "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions", "updated": "2026-11-18", "used_for": "Platforms, editions, pre-load dates, cloud gaming, code regions" }
+    ],
+    "chapter_structure": [
+      { "name": "GTA Wiki (current, moved off Fandom)", "url": "https://gta.wiki/w/Missions_in_GTA_VI", "used_for": "Definitive chapter titles, per-chapter mission grouping by contact, '91 to 94' count statement, navbox template", "note": "Fandom mirror https://gta.fandom.com/wiki/Missions_in_Grand_Theft_Auto_VI is the older snapshot and is INCOMPLETE (Chapters 4 and 5 are stubs there)." },
+      { "name": "PC Gamer — Here's every GTA 6 mission and chapter", "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-mission-list/", "updated": "2026-12-01", "used_for": "91-mission convention and per-chapter mission order (two entries redacted)" },
+      { "name": "G2A — GTA 6 mission list: All 91 story missions, chapters and missables", "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/", "updated": "2026-11-20", "used_for": "91/93 breakdown and the explicit explanation of the RadioTimes disagreement; release/platform table" },
+      { "name": "gta6heists — GTA 6 Chapters: All 5 Chapters, Missions and Final Missions", "url": "https://www.gta6heists.com/missions/gta-6-chapters", "used_for": "Chapter cards verified on captures of the released game; chapter open/close missions; per-chapter hours" },
+      { "name": "GameTrek — All 91 Missions in GTA 6: Story Mission List in Chapter Order", "url": "https://gmtreks.com/gta6/page/01M7QSGT3QP6VF7KRTAP9HRZ1W", "updated": "2026-11-27", "used_for": "Required vs optional split; trophy triggers per chapter" },
+      { "name": "EtalonGame — GTA 6 walkthrough: all missions and side mission strands", "url": "https://etalongame.com/en/gta-6-walkthrough/", "used_for": "Mission title vs map label distinction; gating and missable windows" }
+    ],
+    "safehouses_properties": [
+      { "name": "GTA Wiki — Safehouses in GTA VI", "url": "https://gta.wiki/w/Safehouses_in_GTA_VI", "used_for": "All 5 safehouses with unlock mission and 'Unavailable after' mission" },
+      { "name": "GTAPoint — GTA 6 safehouses: every location and when each unlocks", "url": "https://gtapoint.com/gta-6-all-safehouses-locations-unlock-chapter/", "updated": "2026-12-05", "used_for": "Safehouse unlock/loss table, safehouse vs garage distinction" },
+      { "name": "GTAPoint — GTA 6 Properties", "url": "https://gtapoint.com/properties/", "used_for": "21 properties; 8 purchasable garages with prices; story/bonus garages" },
+      { "name": "GTABase — GTA 6 Safehouse Locations Map", "url": "https://www.gtabase.com/gta-6/map/?feature=safehouses", "updated": "2026-12-05", "used_for": "5 safehouses with neighborhood tags" }
+    ]
+  },
+  "sources_disagreements": [
+    { "topic": "Total main story missions", "detail": "91 (PC Gamer, G2A, Red Bull, GameTrek, PushSquare) / 93 (RadioTimes — adds optional Billy missions 'Thrillbillies' and 'Twist Wrist, Smash, Grab' to Chapter 2) / 94 (GamesRadar — Ch2 13, Ch3 27) / up to 109 (GTABase, which folds optionals into 'main missions'). GTA Wiki states the range as 91-94. The 91 figure is the safest for a 'must-complete' progress tracker." },
+    { "topic": "Chapter 1 count", "detail": "21 chapter missions (+Prologue = 22, PC Gamer/G2A) vs 20 (GTA Wiki navbox, omits 'Gear Up') vs 22 (GTA Wiki article body, adds 'Building a Life')." },
+    { "topic": "Chapter 3 count", "detail": "26 mandatory vs 27 (GamesRadar, adds optional Kitty Litter Labs content)." },
+    { "topic": "Chapter 4 mission set", "detail": "Two published 25-item lists. PC Gamer/G2A: includes 'Power Play' and 'Team Building'. GTA Wiki navbox/GameTrek: includes 'Pool Day' and 'Blood Sweat and Gear' instead. Both are 25." },
+    { "topic": "Chapter 3 mission #16 title", "detail": "In-game title is 'Clonin' Keys, Makin' Gs'; 'Steal the Zorrusso for Randy' is the map label." },
+    { "topic": "Chapter 3 mission #9 title", "detail": "'Car Service' (GTA Wiki, G2A) vs 'Car Services' (PC Gamer)." },
+    { "topic": "Chapter 2 mission titles", "detail": "'Moses' vs 'Mose'; \"Girls' Trip\" vs \"Girl's Trip\"." },
+    { "topic": "Y Hotel safehouse neighborhood", "detail": "Washington Beach (GTA Wiki) vs Ocean Beach (iGeeksBlog, GTAPoint)." },
+    { "topic": "Pegassi Residences neighborhood", "detail": "Tequesta Retreat, Vice City (GTA Wiki, Sportskeeda, GTAPoint) vs 'Gloriana Key' (GTABase map tag)." },
+    { "topic": "PC release", "detail": "No official PC date. Some press reports March 2027 + GTA 6 Online — NOT officially confirmed. Wikipedia lists Windows as TBA." },
+    { "topic": "Garage prices", "detail": "PowerPyx/GTAPoint: Mitchell Auto Center $4,000, Atlantic Court $40,000 (range $4,000-$40,000). Red Bull: Mitchell $5,000, Atlantic Court $50,000, 7th Avenue $15,000, Persistence Road $9,500, Wyatt Motors $27,000, Vela Rota $30,000 (range $5,000-$50,000). Red Bull's figures appear to be pre-discount; one guide notes the displayed app prices already include a 20% discount, so the higher numbers may be undiscounted list prices. Total for all 8 is $160,000 either way." },
+    { "topic": "Total garage count", "detail": "20 (PowerPyx) / 21 (GTABase map) / 22 (Red Bull, 'discovered so far'). The list is still growing as players find new ones — treat as a floor, not a ceiling." },
+    { "topic": "Chapter 5 penthouse unlock", "detail": "GTA Wiki and GTAPoint: unlocked by 'Operation Savage Glory'. Red Bull: you wake up in the penthouse after 'Starting From Zero' at the start of Chapter 5. The penthouse is yours for the whole chapter under either reading." }
+  ],
+  "rumors_excluded": [
+    "'New Beginnings' as a chapter title — no such chapter. The five titles are confirmed on in-game chapter cards.",
+    "Chapter counts of 6+ chapters — no evidence. The game has exactly 5 chapters plus a Prologue.",
+    "Pre-release 'Chapter 1: New Beginnings' / 'Bubbles' style placeholder titles from 2023-2025 trailers — all superseded."
+  ]
+}
