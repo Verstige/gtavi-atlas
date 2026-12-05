@@ -177,6 +177,61 @@ that claimed to read your character or your inventory would be reading
 something the game does not expose. The wallet therefore shows what the
 player tells it, and nothing pretends to be live data.
 
+## The wallet
+
+The wallet mirrors the three balances the game actually keeps, because they
+behave differently and merging them hides the distinction:
+
+| Balance | In the game | Rule |
+|---|---|---|
+| Cash on hand | Pocket cash | $20,000 per character. Lost when wasted or busted. |
+| BuckMe Checking | The bank balance | Deposited at an ATM. Hard cap, raised only by the story. |
+| Family Savings | BuckMe's second account | Moved in with Buck Yourself. Never comes back out. |
+
+### Checking tiers
+
+| Tier | Approved | Limit | Perk |
+|---|---|---|---|
+| Standard | Chapter 1 | $15,000 | None |
+| Silver | Chapter 2 | $100,000 | 20% off all RydeMe journeys |
+| Gold | Chapter 3 | $500,000 | 20% off garage purchases |
+| Black (Premium) | Chapter 4 | $2,000,000 | 10% off liveries |
+
+The tier is derived from the furthest chapter the player has reached, since
+the story approves each tier automatically. A new account opens with a $100
+welcome deposit.
+
+### Family Savings
+
+A fixed ladder of five goals. The account refuses a transfer that would
+push it past the current goal, and money in it never comes back out.
+
+| Goal | Name | Interest |
+|---|---|---|
+| $5,000 | Buckin' Broke | $2,000 |
+| $100,000 | Bucked Dry | Not documented |
+| $500,000 | Not documented | Not documented |
+| $1,000,000 | Buckin' Set | Not documented |
+| $2,000,000 | Rich as Buck | Not documented |
+
+Meeting all five gives the title "Buckin' Max".
+
+Sources: GamesRadar+, KeenGamer's BuckMe guide, and NiaDB's BuckMe page.
+Only the first goal's interest payout is documented, so the others are
+shown as unknown rather than guessed.
+
+### Sharing
+
+The share button renders the wallet readout to a canvas and hands the PNG
+to the native share sheet, falling back to plain text and then to a
+download. The card carries the cash, the Checking balance, Family Savings,
+the career percentage, the current chapter and the tier, so a shared image
+is a snapshot of progress rather than a bare number.
+
+The typeface is a system stack rather than Rockstar's Pricedown, which is
+proprietary. The condensed proportions are approximated with a horizontal
+scale.
+
 ## Regenerating
 
 ```bash
