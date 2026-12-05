@@ -1266,8 +1266,11 @@ export default function AtlasPage() {
           Map tiles © GTAdb.org contributors · CC BY 4.0
         </div>
 
+        {/* The Leaflet zoom control sits at z-1000 in the map's own
+            stacking context, so the card has to sit above it or the
+            control overlaps the card's bottom corner. */}
         {focusedPoi && (
-          <div className="safe-bottom absolute left-3 right-3 z-[900] max-h-[62dvh] overflow-y-auto overscroll-contain rounded-lg border border-[#d4dee6] bg-white/95 p-4 shadow-xl backdrop-blur lg:left-4 lg:right-auto lg:max-w-sm">
+          <div className="safe-bottom-card absolute left-3 right-3 z-[1100] max-h-[62dvh] overflow-y-auto overscroll-contain rounded-lg border border-[#d4dee6] bg-white p-4 shadow-xl lg:left-4 lg:right-auto lg:max-w-sm">
             <PoiDetail
               key={focusedPoi.id}
               poi={focusedPoi}

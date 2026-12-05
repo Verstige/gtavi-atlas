@@ -51,6 +51,15 @@ body {
   bottom: calc(4.25rem + env(safe-area-inset-bottom));
 }
 
+/*
+ * The map's zoom control sits in the bottom-right corner and reaches about
+ * 74px up from the bottom edge. The POI card clears it so that both stay
+ * usable while a place is selected.
+ */
+.safe-bottom-card {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
 .safe-bottom-sheet {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -61,6 +70,10 @@ body {
   }
 
   .safe-bottom {
+    bottom: 0.75rem;
+  }
+
+  .safe-bottom-card {
     bottom: 0.75rem;
   }
 }
