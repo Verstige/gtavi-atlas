@@ -89,8 +89,10 @@ export type Progress = {
   wallet: {
     /** Cash on hand in the in-game wallet. */
     balance: number;
-    /** Cash deposited in the in-game bank. */
+    /** Cash deposited in the BuckMe Checking account. */
     bankBalance: number;
+    /** Cash moved into BuckMe Family Savings. Never comes back out. */
+    familySavings: number;
     /** Money spent on Shark Cards / upgrades, in real currency. */
     realMoneySpent: number;
     currency: string;
@@ -112,6 +114,7 @@ export const DEFAULT_PROGRESS: Progress = {
   wallet: {
     balance: 0,
     bankBalance: 0,
+    familySavings: 0,
     realMoneySpent: 0,
     currency: "USD",
   },

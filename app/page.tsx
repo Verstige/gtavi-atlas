@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPoint
 import dynamic from "next/dynamic";
 import { useProgressStore } from "@/lib/store";
 import { categoryColor } from "@/lib/category-colors";
+import { tierForChapter } from "@/lib/buckme";
+import { shareWallet, type ShareResult } from "@/lib/share";
 import type { Chapter, MapLayer, Poi } from "@/lib/types";
 import { REGIONS } from "@/lib/types";
 import chaptersRaw from "@/data/chapters.json";
@@ -22,6 +24,9 @@ const LeonidaMap = dynamic(() => import("@/components/LeonidaMap"), {
     </div>
   ),
 });
+
+const BuckMeCard = dynamic(() => import("@/components/BuckMeCard"));
+const GtaHud = dynamic(() => import("@/components/GtaHud"));
 
 type ChapterDoc = {
   chapters: Chapter[];
@@ -88,7 +93,10 @@ export default function AtlasPage() {
   const [savedNoteKey, setSavedNoteKey] = useState<string | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   const [sheetCollapsed, setSheetCollapsed] = useState(true);
+  const [sheetDrag, setSheetDrag] = useState<number | null>(null);
   const sheetPointerStart = useRef<number | null>(null);
+  const sheetPointerTime = useRef<number>(0);
+  const sheetRef = useRef<HTMLElement | null>(null);
   const suppressSheetClick = useRef(false);
   const missionBriefRef = useRef<HTMLDivElement | null>(null);
 
@@ -172,6 +180,51 @@ export default function AtlasPage() {
     }),
     [activeChapterData, careerPercent, completedMissions, totalMissions],
   );
+
+  /**
+   * BuckMe tier.
+   *
+   * The story raises the Checking limit automatically: Standard in Chapter
+   * 1, Silver in Chapter 2, Gold in Chapter 3, Black at the start of
+   * Chapter 4. The player's own tier is therefore derived from the furthest
+   * chapter they have reached rather than set by hand.
+   */
+  const buckMeTier = useMemo(() => {
+    const reached = Math.max(
+      1,
+      ...[...reachedChapters].map((id) => {
+        const chapter = chaptersDoc.chapters.find((c) => c.id === id);
+        return chapter?.index ?? 0;
+      }),
+      activeChapterData?.index ?? 1,
+    );
+    return tierForChapter(reached);
+  }, [reachedChapters, activeChapterData]);
+
+  const [shareStatus, setShareStatus] = useState<ShareResult | null>(null);
+  const shareTimer = useRef<number | null>(null);
+
+  const handleShare = useCallback(async () => {
+    const result = await shareWallet({
+      cash: displayedWallet.balance,
+      buckMe: displayedWallet.bankBalance,
+      familySavings: displayedWallet.familySavings ?? 0,
+      careerPercent,
+      chapterLabel: activeChapterData?.title ?? "Prologue",
+      tierLabel: buckMeTier.label,
+      tierAccent: buckMeTier.accent,
+    });
+    setShareStatus(result);
+    if (shareTimer.current) window.clearTimeout(shareTimer.current);
+    shareTimer.current = window.setTimeout(() => setShareStatus(null), 4000);
+  }, [
+    displayedWallet.balance,
+    displayedWallet.bankBalance,
+    displayedWallet.familySavings,
+    careerPercent,
+    activeChapterData?.title,
+    buckMeTier,
+  ]);
 
   /**
    * Story locations for the active chapter, resolved to map coordinates.
@@ -279,18 +332,61 @@ export default function AtlasPage() {
     setSelectedMissionId(null);
   }, [completedMissions, nextAfterSelected, selectedMission, setSavedChapter, toggleMission, totalMissions]);
 
-  const handleSheetPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+  /**
+   * Bottom sheet drag.
+   *
+   * Dragging the sheet down collapses it and reveals the map; dragging up
+   * pulls it back. The sheet follows the finger while the drag is in
+   * progress and snaps to whichever end it was heading for on release, so
+   * a short flick works even when it did not travel far.
+   *
+   * The transform is written in pixels rather than left to the CSS class
+   * because the drag has to start from wherever the sheet currently sits.
+   * Overriding the class transform directly would make a collapsed sheet
+   * jump to fully open the moment the drag began.
+   */
+  const SHEET_HANDLE_PX = 56;
+
+  const handleSheetPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     sheetPointerStart.current = event.clientY;
+    sheetPointerTime.current = performance.now();
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handleSheetPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const handleSheetPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
     const start = sheetPointerStart.current;
-    sheetPointerStart.current = null;
     if (start === null) return;
     const delta = event.clientY - start;
-    if (Math.abs(delta) < 28) return;
-    setSheetCollapsed(delta > 0);
+    const height = sheetRef.current?.offsetHeight ?? 0;
+
+    // The sheet travels between fully open (0) and collapsed (height minus
+    // the handle strip). It may be dragged anywhere in that range and no
+    // further, whichever end it started from.
+    const maxOffset = Math.max(0, height - SHEET_HANDLE_PX);
+    const base = sheetCollapsed ? maxOffset : 0;
+    const next = Math.min(maxOffset, Math.max(0, base + delta));
+    setSheetDrag(next);
+  };
+
+  const handleSheetPointerUp = (event: ReactPointerEvent<HTMLElement>) => {
+    const start = sheetPointerStart.current;
+    sheetPointerStart.current = null;
+    setSheetDrag(null);
+    if (start === null) return;
+
+    const delta = event.clientY - start;
+    const elapsed = performance.now() - sheetPointerTime.current;
+    const velocity = elapsed > 0 ? delta / elapsed : 0;
+
+    // A decisive flick wins regardless of distance travelled.
+    const flung = Math.abs(velocity) > 0.35;
+    if (flung) {
+      setSheetCollapsed(velocity > 0);
+    } else {
+      if (Math.abs(delta) < 28) return;
+      setSheetCollapsed(delta > 0);
+    }
+
     suppressSheetClick.current = true;
     window.setTimeout(() => {
       suppressSheetClick.current = false;
@@ -315,16 +411,28 @@ export default function AtlasPage() {
     <main className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#f2f6f8] text-[#172431] lg:flex-row">
       {/* ---------------- Sidebar ---------------- */}
       <aside
-        className={`mobile-sheet absolute inset-x-0 bottom-0 z-[1000] flex h-[76dvh] max-h-[82dvh] w-full shrink-0 flex-col overflow-hidden rounded-t-3xl border border-b-0 border-[#dce4ea] bg-white/95 shadow-[0_-12px_36px_rgba(19,36,52,0.14)] backdrop-blur-xl transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-full lg:max-h-none lg:w-[26rem] lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:shadow-none ${sheetCollapsed ? "is-collapsed" : ""}`}
+        ref={sheetRef}
+        style={
+          sheetDrag !== null
+            ? { transform: `translateY(${sheetDrag}px)` }
+            : undefined
+        }
+        className={`mobile-sheet absolute inset-x-0 bottom-0 z-[1000] flex h-[76dvh] max-h-[82dvh] w-full shrink-0 flex-col overflow-hidden rounded-t-3xl border border-b-0 border-[#dce4ea] bg-white/95 shadow-[0_-12px_36px_rgba(19,36,52,0.14)] backdrop-blur-xl transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-full lg:max-h-none lg:w-[26rem] lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:shadow-none ${sheetCollapsed ? "is-collapsed" : ""} ${sheetDrag !== null ? "is-dragging" : ""}`}
       >
-        <div className="shrink-0 lg:hidden">
+        <div
+          className="shrink-0 cursor-grab touch-none active:cursor-grabbing lg:hidden"
+          onPointerDown={handleSheetPointerDown}
+          onPointerMove={handleSheetPointerMove}
+          onPointerUp={handleSheetPointerUp}
+          onPointerCancel={() => {
+            sheetPointerStart.current = null;
+            setSheetDrag(null);
+          }}
+        >
           <button
             type="button"
             aria-expanded={!sheetCollapsed}
             aria-label={sheetCollapsed ? "Expand map controls" : "Collapse controls to view map"}
-            onPointerDown={handleSheetPointerDown}
-            onPointerUp={handleSheetPointerUp}
-            onPointerCancel={() => { sheetPointerStart.current = null; }}
             onClick={handleSheetClick}
             className="flex h-14 w-full touch-none flex-col items-center justify-center gap-1.5 border-b border-[#dce4ea] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#667583]"
           >
@@ -725,7 +833,7 @@ export default function AtlasPage() {
 
               <div className="border-t border-[#dce4ea] pt-5">
                 <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
-                  Wallet balance
+                  Cash on hand
                 </label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-lg text-[#3d8b62]">$</span>
@@ -746,13 +854,13 @@ export default function AtlasPage() {
                   />
                 </div>
                 <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
-                  Cash on hand in game
+                  Pocket cash. Lost when wasted or busted.
                 </p>
               </div>
 
               <div className="border-t border-[#dce4ea] pt-5">
                 <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
-                  Bank balance
+                  BuckMe Checking
                 </label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-lg text-[#536474]">$</span>
@@ -776,6 +884,46 @@ export default function AtlasPage() {
                 <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
                   Deposited in your in-game bank
                 </p>
+              </div>
+
+              <div className="border-t border-[#dce4ea] pt-5">
+                <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                  BuckMe
+                </label>
+                <BuckMeCard
+                  tier={buckMeTier}
+                  checking={displayedWallet.bankBalance}
+                  savings={displayedWallet.familySavings ?? 0}
+                  perk={buckMeTier.perk}
+                />
+
+                <div className="mt-4">
+                  <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#687785]">
+                    Family Savings balance
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-lg text-[#7c4dd6]">$</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={displayedWallet.familySavings || ""}
+                      onChange={(e) => {
+                        setWalletDraft((draft) => ({
+                          ...(draft ?? wallet),
+                          familySavings: Math.max(0, Number(e.target.value) || 0),
+                        }));
+                        setWalletSaved(false);
+                      }}
+                      placeholder="0"
+                      aria-label="BuckMe Family Savings balance"
+                      className="w-full rounded-md border border-[#d4dee6] bg-[#f7f9fb] px-3 py-2 font-mono text-lg tabular-nums text-[#172431] outline-none focus:border-[#8c9dad]"
+                    />
+                  </div>
+                  <p className="mt-1.5 font-mono text-[11px] text-[#71808e]">
+                    Moved from Checking with Buck Yourself
+                  </p>
+                </div>
               </div>
 
               <div className="border-t border-[#dce4ea] pt-5">
@@ -887,16 +1035,22 @@ export default function AtlasPage() {
           onSelectPoi={handleSelectPoi}
         />
 
-        <div className="safe-top absolute right-3 z-[600] w-48 rounded-lg border border-[#dce4ea] bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
-          <div className="flex items-center justify-between gap-2 border-b border-[#dce4ea] pb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-[#667583]">
-            <span>Wallet</span>
-            <span className="tabular-nums text-[#2c8a58]">{formatGameBalance(displayedWallet.balance)}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2 pt-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-[#667583]">
-            <span>Bank</span>
-            <span className="tabular-nums text-[#18232d]">{formatGameBalance(displayedWallet.bankBalance)}</span>
-          </div>
-        </div>
+        <GtaHud
+          cash={displayedWallet.balance}
+          buckMe={displayedWallet.bankBalance}
+          onShare={handleShare}
+          shareLabel={
+            shareStatus === "shared"
+              ? "Shared"
+              : shareStatus === "copied"
+                ? "Copied"
+                : shareStatus === "downloaded"
+                  ? "Saved"
+                  : shareStatus === "cancelled"
+                    ? "Cancelled"
+                    : "Share"
+          }
+        />
 
         {!hasLocationFilters && storyProgress.total > 0 && (
           <div
@@ -1022,6 +1176,3 @@ function FilterChip({
   );
 }
 
-function formatGameBalance(value: number) {
-  return `$${Math.floor(Math.max(0, value)).toLocaleString("en-US")}`;
-}

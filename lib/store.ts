@@ -65,6 +65,7 @@ export const useProgressStore = create<ProgressStore>()(
           wallet: {
             balance: Math.max(0, wallet.balance),
             bankBalance: Math.max(0, wallet.bankBalance),
+            familySavings: Math.max(0, wallet.familySavings ?? 0),
             realMoneySpent: Math.max(0, wallet.realMoneySpent),
             currency: wallet.currency,
           },
@@ -96,8 +97,21 @@ export const useProgressStore = create<ProgressStore>()(
     }),
     {
       name: "leonida-atlas-progress",
-      version: 3,
-      migrate: (persistedState) => persistedState as ProgressStore,
+      version: 4,
+      migrate: (persistedState) => {
+        const state = persistedState as Partial<ProgressStore>;
+        // v4 added BuckMe Family Savings. Wallets saved before that have no
+        // such field, so default it rather than letting it come back
+        // undefined and break every balance read.
+        return {
+          ...state,
+          wallet: {
+            ...DEFAULT_PROGRESS.wallet,
+            ...state.wallet,
+            familySavings: state.wallet?.familySavings ?? 0,
+          },
+        } as ProgressStore;
+      },
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<ProgressStore>;
         return {
